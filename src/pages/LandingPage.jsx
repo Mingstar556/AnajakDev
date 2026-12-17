@@ -81,32 +81,37 @@ export function LandingPage() {
   }, []);
 
   useEffect(() => {
-    const syncActiveChapter = () => {
-      const midY = window.innerHeight * 0.48;
-      for (let i = CHAPTERS.length - 1; i >= 0; i -= 1) {
-        const el = document.getElementById(CHAPTERS[i].id);
-        if (!el) continue;
-        const rect = el.getBoundingClientRect();
-        if (rect.top <= midY) {
-          setActiveChapterIdx(i);
-          break;
-        }
-      }
-    };
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const idx = CHAPTERS.findIndex((ch) => ch.id === entry.target.id);
+            if (idx !== -1) setActiveChapterIdx(idx);
+          }
+        });
+      },
+      { rootMargin: '-45% 0px -45% 0px', threshold: 0 },
+    );
 
-    syncActiveChapter();
-    window.addEventListener('scroll', syncActiveChapter, { passive: true });
-    return () => window.removeEventListener('scroll', syncActiveChapter);
+    CHAPTERS.forEach((ch) => {
+      const el = document.getElementById(ch.id);
+      if (el) observer.observe(el);
+    });
+
+    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) return;
 
+    ScrollTrigger.config({ ignoreMobileResize: true });
+
     const ctx = gsap.context(() => {
       if (progressRef.current) {
         gsap.to(progressRef.current, {
           scaleX: 1,
+          force3D: true,
           ease: 'none',
           scrollTrigger: {
             trigger: pageRef.current,
@@ -238,14 +243,14 @@ export function LandingPage() {
   };
 
   return (
-    <div ref={pageRef} className="bg-[#141519] text-[#f5f6f8] relative overflow-x-hidden">
+    <div ref={pageRef} className="min-h-[100dvh] bg-[#141519] text-[#f5f6f8] relative overflow-x-clip">
       <div ref={progressRef} className="scroll-progress-bar" />
 
       <ScrollSpineSVG ref={spinePathRef} />
 
       <nav
         aria-label="Chapter navigation"
-        className="hidden xl:flex pointer-events-none fixed right-2.5 top-1/2 -translate-y-1/2 z-40 flex-col items-center gap-1.5 w-4"
+        className="hidden xl:flex pointer-events-none fixed right-2 top-1/2 -translate-y-1/2 z-40 flex-col items-center gap-1 w-8"
       >
         {CHAPTERS.map((ch, idx) => {
           const active = idx === activeChapterIdx;
@@ -255,16 +260,16 @@ export function LandingPage() {
               type="button"
               onClick={() => scrollToChapter(ch.id)}
               aria-label={`Jump to ${ch.num} ${ch.label}`}
-              className="group pointer-events-auto relative w-4 h-4 grid place-items-center cursor-pointer"
+              className="group pointer-events-auto relative w-8 h-6 grid place-items-center cursor-pointer"
             >
-              <span className="pointer-events-none absolute right-6 top-1/2 -translate-y-1/2 whitespace-nowrap font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full opacity-0 group-hover:opacity-100 text-white bg-black/85 backdrop-blur-md transition-opacity duration-200">
+              <span className="pointer-events-none absolute right-8 top-1/2 -translate-y-1/2 whitespace-nowrap font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full opacity-0 group-hover:opacity-100 text-white bg-black/85 backdrop-blur-md transition-opacity duration-200">
                 {ch.num} · {ch.label}
               </span>
               <span
-                className={`block rounded-full transition-all duration-300 ${
+                className={`block w-1.5 h-1.5 rounded-full transition-[transform,background-color,box-shadow] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                   active
-                    ? 'w-2 h-4 bg-white shadow-[0_0_12px_rgba(255,255,255,0.65)]'
-                    : 'w-1.5 h-1.5 bg-white/30 group-hover:bg-white/85'
+                    ? 'scale-x-[1.3] scale-y-[2.4] bg-white shadow-[0_0_12px_rgba(255,255,255,0.65)]'
+                    : 'bg-white/30 group-hover:bg-white/85'
                 }`}
               />
             </button>
@@ -288,18 +293,16 @@ export function LandingPage() {
       <Ch03KineticType />
       <Ch04TemplateReel onSelect={handleSelectTemplate} />
 
-      <Suspense fallback={CHAPTER_PLACEHOLDER}>
-        <Ch05SplitReveal />
-        <Ch06WorkflowWorkbench />
-        <Ch07CameraRig />
-        <Ch08LightingFanOut />
-        <Ch09StillToMotion />
-        <Ch10VoiceWaveform />
-        <Ch11BuiltForMakers />
-        <Ch12CraftSpecs />
-        <Ch13PricingTriptych />
-        <Ch14GiantFooter />
-      </Suspense>
+      <Suspense fallback={CHAPTER_PLACEHOLDER}><Ch05SplitReveal /></Suspense>
+      <Suspense fallback={CHAPTER_PLACEHOLDER}><Ch06WorkflowWorkbench /></Suspense>
+      <Suspense fallback={CHAPTER_PLACEHOLDER}><Ch07CameraRig /></Suspense>
+      <Suspense fallback={CHAPTER_PLACEHOLDER}><Ch08LightingFanOut /></Suspense>
+      <Suspense fallback={CHAPTER_PLACEHOLDER}><Ch09StillToMotion /></Suspense>
+      <Suspense fallback={CHAPTER_PLACEHOLDER}><Ch10VoiceWaveform /></Suspense>
+      <Suspense fallback={CHAPTER_PLACEHOLDER}><Ch11BuiltForMakers /></Suspense>
+      <Suspense fallback={CHAPTER_PLACEHOLDER}><Ch12CraftSpecs /></Suspense>
+      <Suspense fallback={CHAPTER_PLACEHOLDER}><Ch13PricingTriptych /></Suspense>
+      <Suspense fallback={CHAPTER_PLACEHOLDER}><Ch14GiantFooter /></Suspense>
 
       <AuthGateModal
         open={authGateOpen}

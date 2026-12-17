@@ -19,6 +19,7 @@ export function Ch04TemplateReel({ onSelect }) {
           scale: 1,
           y: 0,
           opacity: 1,
+          force3D: true,
           ease: 'none',
           scrollTrigger: {
             trigger: sectionRef.current,
@@ -39,7 +40,7 @@ export function Ch04TemplateReel({ onSelect }) {
       ref={sectionRef}
       className="snap-start relative min-h-[100dvh] w-full flex flex-col justify-center pt-[102px] pb-6 overflow-hidden bg-gradient-to-b from-[#131824] via-[#14161e] to-[#141519]"
     >
-      <div className="ch04-reel-shell w-full">
+      <div className="ch04-reel-shell w-full will-change-[transform,opacity]">
         <div className="max-w-3xl mx-auto text-center px-4 mb-2">
           <span className="font-mono text-[11px] uppercase tracking-widest text-[#22e56b]">
             CHAPTER 04 // PRODUCTION PRESETS

@@ -86,9 +86,10 @@ html.snap-page {
 body {
   margin: 0;
   min-height: 100vh;
+  min-height: 100dvh;
   background-color: var(--bg-obsidian);
   color: var(--text-primary);
-  overflow-x: hidden;
+  overflow-x: clip;
   line-height: 1.58;
 }
 
@@ -190,7 +191,7 @@ p {
 .top-nav {
   background: rgba(20, 21, 25, 0.14);
   border-bottom: 1px solid transparent;
-  transition: background-color 420ms var(--ease-heavy), backdrop-filter 420ms var(--ease-heavy), border-color 420ms ease, box-shadow 420ms ease;
+  transition: background-color 380ms var(--ease-heavy), border-color 380ms ease, box-shadow 380ms ease;
 }
 
 .top-nav.is-scrolled {
@@ -216,6 +217,11 @@ p {
 .nav-pill:hover {
   color: var(--text-primary);
   background: rgba(255, 255, 255, 0.08);
+  transform: translateX(2px);
+}
+
+.nav-pill:active {
+  transform: scale(0.97);
 }
 
 .nav-pill.active {
@@ -229,9 +235,14 @@ p {
 .glass-card {
   background: rgba(27, 29, 35, 0.86);
   backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   border: 1px solid var(--border-subtle);
   border-radius: 1.25rem;
   transition: border-color 340ms ease, transform 420ms var(--ease-heavy), box-shadow 420ms ease;
+}
+
+.gsap-scrub-card {
+  transition-property: border-color, box-shadow;
 }
 
 .glass-card-hover:hover {
@@ -336,13 +347,145 @@ p {
   display: none;
 }
 
+/* Subtle AI Prompt Bar Scrollbar */
+.prompt-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+}
+
+.prompt-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.prompt-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.prompt-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 9999px;
+}
+
+.prompt-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.35);
+}
+
+/* Slow Sky Motion Background */
+@keyframes sky-aurora-drift {
+  0% {
+    transform: translate3d(-6%, -3%, 0) scale(1);
+    opacity: 0.26;
+  }
+  50% {
+    transform: translate3d(6%, 3%, 0) scale(1.08);
+    opacity: 0.42;
+  }
+  100% {
+    transform: translate3d(-4%, 2%, 0) scale(1.02);
+    opacity: 0.28;
+  }
+}
+
+@keyframes sky-stars-pan {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-48px, -24px, 0);
+  }
+}
+
+.sky-aurora-layer {
+  will-change: transform, opacity;
+  animation: sky-aurora-drift 32s ease-in-out infinite alternate;
+}
+
+.sky-stars-layer {
+  will-change: transform;
+  animation: sky-stars-pan 40s linear infinite alternate;
+}
+
+/* Flow-down ball drop -> extend into full prompt bar */
+@keyframes prompt-ball-drop-extend {
+  0% {
+    opacity: 0.45;
+    transform: translate3d(0, -34vh, 0) scaleX(0.13) scaleY(0.54);
+    filter: brightness(1.35);
+  }
+  38% {
+    opacity: 0.95;
+    transform: translate3d(0, 0, 0) scaleX(0.16) scaleY(0.64);
+    filter: brightness(1.2);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scaleX(1) scaleY(1);
+    filter: brightness(1);
+  }
+}
+
+.prompt-flow-down {
+  transform-origin: center center;
+  will-change: transform, opacity;
+  animation: prompt-ball-drop-extend 920ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Center-split "Welcome to Anajak.Dev" reveal */
+@keyframes split-word-left {
+  0% {
+    opacity: 0;
+    transform: translate3d(56px, 10px, 0) scale(0.88);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes split-word-right {
+  0% {
+    opacity: 0;
+    transform: translate3d(-56px, 10px, 0) scale(0.88);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes split-word-center {
+  0% {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.welcome-split-left {
+  will-change: transform, opacity;
+  animation: split-word-left 1050ms cubic-bezier(0.16, 1, 0.3, 1) 260ms both;
+}
+
+.welcome-split-center {
+  will-change: transform, opacity;
+  animation: split-word-center 900ms cubic-bezier(0.16, 1, 0.3, 1) 200ms both;
+}
+
+.welcome-split-right {
+  will-change: transform, opacity;
+  animation: split-word-right 1050ms cubic-bezier(0.16, 1, 0.3, 1) 260ms both;
+}
+
 /* Loading Video Shimmer */
 @keyframes shimmer-sweep {
   0% {
-    transform: translateX(-100%);
+    transform: translate3d(-100%, 0, 0);
   }
   100% {
-    transform: translateX(100%);
+    transform: translate3d(100%, 0, 0);
   }
 }
 
@@ -358,8 +501,9 @@ p {
   content: '';
   position: absolute;
   inset: 0;
+  will-change: transform;
   background: linear-gradient(90deg, transparent, rgba(124, 140, 255, 0.14), transparent);
-  animation: shimmer-sweep 1.8s infinite ease-in-out;
+  animation: shimmer-sweep 1.6s infinite cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* Scroll Progress Bar */
@@ -372,7 +516,9 @@ p {
   background: linear-gradient(90deg, #22e56b, #7c8cff, #ead191);
   transform-origin: left center;
   transform: scaleX(0);
-  z-index: 120;
+  will-change: transform;
+  contain: strict;
+  z-index: 60;
 }
 
 /* 3D Perspective Corridor Walls (Video Intro Style) */
@@ -402,20 +548,33 @@ p {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
   .bubble-orb,
   .fade-up,
   .slide-from-right,
   .slide-from-left,
   .pop-open,
   .animate-pulse,
+  .ch08-fan-card,
+  .ch09-depth-card,
+  .ch11-guide-card,
+  .prompt-flow-down,
+  .welcome-split-left,
+  .welcome-split-center,
+  .welcome-split-right,
+  .sky-aurora-layer,
+  .sky-stars-layer,
   .video-loader-shimmer::after {
     animation: none !important;
-  }
-  .btn-gold,
-  .btn-obsidian,
-  .glass-card,
-  .nav-pill,
-  .top-nav {
     transition: none !important;
   }
 }

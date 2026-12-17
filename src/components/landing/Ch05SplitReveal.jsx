@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Layers, ArrowRight } from 'lucide-react';
@@ -8,21 +8,29 @@ gsap.registerPlugin(ScrollTrigger);
 export function Ch05SplitReveal() {
   const sectionRef = useRef(null);
   const stageRef = useRef(null);
-  const [scrollSplit, setScrollSplit] = useState(22);
-  const [manualSplit, setManualSplit] = useState(null);
+  const scrollPctRef = useRef(22);
 
   useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setScrollSplit(50);
+      stage.style.setProperty('--split', '50');
       return;
     }
+
+    const setSplit = gsap.quickSetter(stage, '--split');
+    setSplit(22);
 
     const ctx = gsap.context(() => {
       const state = { pct: 22 };
       gsap.to(state, {
         pct: 82,
         ease: 'none',
-        onUpdate: () => setScrollSplit(state.pct),
+        onUpdate: () => {
+          scrollPctRef.current = state.pct;
+          setSplit(state.pct);
+        },
         scrollTrigger: {
           trigger: sectionRef.current,
           start: 'top 85%',
@@ -39,10 +47,20 @@ export function Ch05SplitReveal() {
     if (!stageRef.current) return;
     const rect = stageRef.current.getBoundingClientRect();
     const pct = Math.max(12, Math.min(88, ((e.clientX - rect.left) / rect.width) * 100));
-    setManualSplit(pct);
+    stageRef.current.style.setProperty('--split', pct.toFixed(2));
   };
 
-  const activePct = manualSplit !== null ? manualSplit : scrollSplit;
+  const handlePointerLeave = () => {
+    if (!stageRef.current) return;
+    const current = parseFloat(stageRef.current.style.getPropertyValue('--split')) || scrollPctRef.current;
+    const state = { pct: current };
+    gsap.to(state, {
+      pct: scrollPctRef.current,
+      duration: 0.45,
+      ease: 'power3.out',
+      onUpdate: () => stageRef.current?.style.setProperty('--split', state.pct.toFixed(2)),
+    });
+  };
 
   return (
     <section
@@ -68,9 +86,10 @@ export function Ch05SplitReveal() {
 
         <div
           ref={stageRef}
-          onMouseMove={handlePointerMove}
-          onMouseLeave={() => setManualSplit(null)}
-          className="h-[480px] xl:h-[530px] rounded-3xl border border-white/15 overflow-hidden relative select-none shadow-2xl cursor-ew-resize"
+          onPointerMove={handlePointerMove}
+          onPointerLeave={handlePointerLeave}
+          className="min-h-[480px] h-auto md:h-[480px] xl:h-[530px] rounded-3xl border border-white/15 overflow-hidden relative select-none shadow-2xl cursor-ew-resize touch-pan-y"
+          style={{ '--split': 22 }}
         >
           {/* Base Layer: Fragmented Workflow */}
           <div className="absolute inset-0 bg-[#141519] p-8 sm:p-12 flex flex-col justify-between">
@@ -105,8 +124,8 @@ export function Ch05SplitReveal() {
 
           {/* Clipped Overlay: Anajak Unified Studio */}
           <div
-            className="absolute inset-0 bg-gradient-to-br from-[#0d2820] via-[#174636] to-[#233228] p-8 sm:p-12 flex flex-col justify-between"
-            style={{ clipPath: `inset(0 ${100 - activePct}% 0 0)` }}
+            className="absolute inset-0 bg-gradient-to-br from-[#0d2820] via-[#174636] to-[#233228] p-8 sm:p-12 flex flex-col justify-between will-change-[clip-path]"
+            style={{ clipPath: 'inset(0 calc(100% - var(--split, 22) * 1%) 0 0)' }}
           >
             <div className="flex items-center justify-between">
               <span className="px-3 py-1 rounded-full bg-[#22e56b]/20 border border-[#22e56b]/50 font-mono text-xs text-[#22e56b] font-bold">
@@ -142,7 +161,7 @@ export function Ch05SplitReveal() {
           {/* Interactive Split Handle */}
           <div
             className="absolute top-0 bottom-0 w-0.5 bg-white/85 pointer-events-none z-30 shadow-[0_0_16px_rgba(255,255,255,0.6)]"
-            style={{ left: `${activePct}%` }}
+            style={{ left: 'calc(var(--split, 22) * 1%)' }}
           >
             <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-9 h-9 rounded-full bg-white text-[#141519] grid place-items-center font-mono text-xs font-bold shadow-xl">
               ↔

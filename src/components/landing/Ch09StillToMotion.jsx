@@ -21,6 +21,7 @@ export function Ch09StillToMotion() {
         {
           rotateY: 8,
           y: -30,
+          force3D: true,
           ease: 'none',
           scrollTrigger: {
             trigger: sectionRef.current,
@@ -37,6 +38,7 @@ export function Ch09StillToMotion() {
         {
           x: 18,
           y: -16,
+          force3D: true,
           ease: 'none',
           scrollTrigger: {
             trigger: sectionRef.current,
@@ -54,6 +56,7 @@ export function Ch09StillToMotion() {
           x: -14,
           y: 10,
           scale: 1,
+          force3D: true,
           ease: 'none',
           scrollTrigger: {
             trigger: sectionRef.current,
@@ -67,6 +70,27 @@ export function Ch09StillToMotion() {
 
     return () => ctx.revert();
   }, []);
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (motionState !== 'drift') return;
+
+    const ctx = gsap.context(() => {
+      gsap.to('.ch09-fg-drift', {
+        x: 8,
+        y: -6,
+        rotate: 2.5,
+        duration: 5.5,
+        yoyo: true,
+        repeat: -1,
+        ease: 'sine.inOut',
+        force3D: true,
+        stagger: 0.45,
+      });
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, [motionState]);
 
   return (
     <section
@@ -118,12 +142,14 @@ export function Ch09StillToMotion() {
                   motionState === 'drift' ? 'scale-110' : 'scale-95'
                 }`}
               />
-              <div
-                className={`ch09-layer-fg relative z-10 my-auto mx-auto w-28 h-28 rounded-3xl bg-gradient-to-br ${card.fgGrad} border border-white/30 shadow-2xl grid place-items-center transition-transform duration-700 ${
-                  motionState === 'drift' ? 'group-hover:scale-110 rotate-3' : 'rotate-0'
-                }`}
-              >
-                <span className="font-mono text-xs font-bold text-[#101216]">Z-2 FG</span>
+              <div className="ch09-layer-fg relative z-10 my-auto mx-auto will-change-transform">
+                <div
+                  className={`ch09-fg-drift w-28 h-28 rounded-3xl bg-gradient-to-br ${card.fgGrad} border border-white/30 shadow-2xl grid place-items-center transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                    motionState === 'drift' ? 'group-hover:scale-110' : 'rotate-0'
+                  }`}
+                >
+                  <span className="font-mono text-xs font-bold text-[#101216]">Z-2 FG</span>
+                </div>
               </div>
 
               <div className="relative z-20 flex items-center justify-between pt-2">

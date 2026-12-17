@@ -245,21 +245,35 @@ export function renderPhotoMotionFrame(ctx, img, w, h, progress, motionMode, int
 }
 
 export async function recordCanvasToWebm(canvas, drawFrameAt, durationSec) {
+  if (typeof MediaRecorder === 'undefined' || !canvas.captureStream) {
+    throw new Error('Video recording is not supported in this browser.');
+  }
+
   const stream = canvas.captureStream(30);
-  const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
-    ? 'video/webm;codecs=vp9'
-    : 'video/webm';
-  const recorder = new MediaRecorder(stream, { mimeType: mime });
+  const candidates = ['video/webm;codecs=vp9', 'video/webm', 'video/mp4'];
+  const mime = candidates.find((c) => MediaRecorder.isTypeSupported?.(c)) || '';
+  const recorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
   const chunks = [];
+  let rafId = 0;
+
+  const stopTracks = () => {
+    stream.getTracks().forEach((t) => t.stop());
+  };
 
   return new Promise((resolve, reject) => {
     recorder.ondataavailable = (e) => {
       if (e.data.size > 0) chunks.push(e.data);
     };
     recorder.onstop = () => {
-      resolve(new Blob(chunks, { type: 'video/webm' }));
+      cancelAnimationFrame(rafId);
+      stopTracks();
+      resolve(new Blob(chunks, { type: mime || 'video/webm' }));
     };
-    recorder.onerror = (err) => reject(err);
+    recorder.onerror = (err) => {
+      cancelAnimationFrame(rafId);
+      stopTracks();
+      reject(err);
+    };
 
     recorder.start();
     const start = performance.now();
@@ -267,13 +281,13 @@ export async function recordCanvasToWebm(canvas, drawFrameAt, durationSec) {
       const elapsed = (performance.now() - start) / 1000;
       if (elapsed >= durationSec) {
         drawFrameAt(durationSec);
-        recorder.stop();
+        if (recorder.state !== 'inactive') recorder.stop();
         return;
       }
       drawFrameAt(elapsed);
-      requestAnimationFrame(step);
+      rafId = requestAnimationFrame(step);
     };
-    requestAnimationFrame(step);
+    rafId = requestAnimationFrame(step);
   });
 }
 

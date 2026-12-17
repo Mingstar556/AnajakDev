@@ -193,8 +193,11 @@ function drawArtwork(canvas, mode) {
   }
 }
 
+let cachedGallery = null;
+
 export function generateShowcaseGallery() {
   if (typeof document === 'undefined') return {};
+  if (cachedGallery) return cachedGallery;
   const canvas = document.createElement('canvas');
   canvas.width = 320;
   canvas.height = 420;
@@ -203,5 +206,6 @@ export function generateShowcaseGallery() {
     drawArtwork(canvas, item.mode);
     out[item.id] = canvas.toDataURL('image/webp', 0.88);
   });
+  cachedGallery = out;
   return out;
 }

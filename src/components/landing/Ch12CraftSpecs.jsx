@@ -42,6 +42,7 @@ export function Ch12CraftSpecs() {
           opacity: 1,
           scale: 1,
           stagger: 0.08,
+          force3D: true,
           ease: 'none',
           scrollTrigger: {
             trigger: sectionRef.current,
@@ -91,7 +92,7 @@ export function Ch12CraftSpecs() {
               stroke="#22e56b"
               strokeWidth="2"
               strokeDasharray="1000"
-              className="ch12-pipeline-stroke"
+              className="ch12-pipeline-stroke will-change-[stroke-dashoffset]"
             />
           </svg>
 
@@ -109,7 +110,7 @@ export function Ch12CraftSpecs() {
 
         <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
           {CRAFT_SPECS.map((spec) => (
-            <div key={spec.title} className="ch12-spec-card glass-card p-5 border-white/10">
+            <div key={spec.title} className="ch12-spec-card glass-card gsap-scrub-card will-change-[transform,opacity] p-5 border-white/10">
               <div className="font-mono text-2xl xl:text-3xl font-bold text-[#ead191]">
                 {spec.metric}
               </div>

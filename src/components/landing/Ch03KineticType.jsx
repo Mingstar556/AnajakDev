@@ -11,11 +11,28 @@ export function Ch03KineticType() {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const ctx = gsap.context(() => {
+      const skew1 = gsap.quickTo('.kinetic-row-1', 'skewX', { duration: 0.35, ease: 'power3.out' });
+      const skew2 = gsap.quickTo('.kinetic-row-2', 'skewX', { duration: 0.35, ease: 'power3.out' });
+      const skew3 = gsap.quickTo('.kinetic-row-3', 'skewX', { duration: 0.35, ease: 'power3.out' });
+
+      ScrollTrigger.create({
+        trigger: sectionRef.current,
+        start: 'top bottom',
+        end: 'bottom top',
+        onUpdate: (self) => {
+          const v = Math.max(-3.5, Math.min(3.5, self.getVelocity() / 420));
+          skew1(v);
+          skew2(-v);
+          skew3(v * 0.7);
+        },
+      });
+
       gsap.fromTo(
         '.kinetic-row-1',
         { x: -180 },
         {
           x: 130,
+          force3D: true,
           ease: 'none',
           scrollTrigger: {
             trigger: sectionRef.current,
@@ -31,6 +48,7 @@ export function Ch03KineticType() {
         { x: 180 },
         {
           x: -130,
+          force3D: true,
           ease: 'none',
           scrollTrigger: {
             trigger: sectionRef.current,
@@ -46,6 +64,7 @@ export function Ch03KineticType() {
         { x: -120 },
         {
           x: 100,
+          force3D: true,
           ease: 'none',
           scrollTrigger: {
             trigger: sectionRef.current,
@@ -62,6 +81,7 @@ export function Ch03KineticType() {
         {
           rotate: 90,
           opacity: 0.45,
+          force3D: true,
           ease: 'none',
           scrollTrigger: {
             trigger: sectionRef.current,
@@ -100,15 +120,15 @@ export function Ch03KineticType() {
       </div>
 
       <div className="flex flex-col gap-6 xl:gap-10 my-auto relative z-10">
-        <div className="kinetic-row-1 whitespace-nowrap font-bold-display uppercase tracking-wide text-5xl lg:text-[5.5rem] xl:text-[6.8rem] leading-none text-white">
+        <div className="kinetic-row-1 will-change-transform whitespace-nowrap font-bold-display uppercase tracking-wide text-5xl lg:text-[5.5rem] xl:text-[6.8rem] leading-none text-white">
           TEXT TO VIDEO — <span className="text-[#22e56b]">PUSH IN</span> · ORBIT · PAN RIGHT — 16:9 · 9:16 · 1:1
         </div>
 
-        <div className="kinetic-row-2 whitespace-nowrap font-athletic uppercase tracking-wider text-5xl lg:text-[5.5rem] xl:text-[6.8rem] leading-none text-[#d3d7e4] text-right">
+        <div className="kinetic-row-2 will-change-transform whitespace-nowrap font-athletic uppercase tracking-wider text-5xl lg:text-[5.5rem] xl:text-[6.8rem] leading-none text-[#d3d7e4] text-right">
           TEXT TO PHOTO — <span className="font-sunday normal-case text-[#ead191]">4-Up Lighting Grids</span> — PHOTO TO VIDEO
         </div>
 
-        <div className="kinetic-row-3 whitespace-nowrap font-slab uppercase tracking-wide text-4xl lg:text-[4.6rem] xl:text-[5.6rem] leading-none text-[#9aa2b8]">
+        <div className="kinetic-row-3 will-change-transform whitespace-nowrap font-slab uppercase tracking-wide text-4xl lg:text-[4.6rem] xl:text-[5.6rem] leading-none text-[#9aa2b8]">
           CLONE VOICES — TEXT TO SPEECH — <span className="font-roasting normal-case text-[#8429ff] text-[1.15em]">48kHz WAV Master</span>
         </div>
       </div>

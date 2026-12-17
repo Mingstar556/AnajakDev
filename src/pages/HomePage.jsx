@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowUpRight, Coins } from 'lucide-react';
 import { StudioShell } from '../components/StudioShell';
-import { StudioShowcaseBanner } from '../components/StudioShowcaseBanner';
 import { PromptBar } from '../components/PromptBar';
+import { TemplateStrip } from '../components/TemplateStrip';
 import { STUDIO_LINKS } from '../components/Navbar';
 import { useStudio } from '../context/StudioContext';
 import { useAuth } from '../context/AuthContext';
@@ -14,11 +14,9 @@ export function HomePage() {
   const { user } = useAuth();
   const [quickPrompt, setQuickPrompt] = useState('');
 
-  const handleQuickLaunch = ({ modelId }) => {
-    if (modelId === 'frames') navigate('/text-to-photo');
-    else if (modelId === 'drift') navigate('/photo-to-video');
-    else if (modelId === 'voice') navigate('/text-to-speech');
-    else navigate('/text-to-video');
+  const handleQuickLaunch = ({ referencePhoto }) => {
+    const target = referencePhoto ? '/generate-video?mode=photo' : '/generate-video';
+    navigate(target, { state: { prompt: quickPrompt } });
   };
 
   return (
@@ -26,17 +24,23 @@ export function HomePage() {
       title="Studio Home"
       subtitle="Pick a model, set render effort, and launch any generator from one workspace."
     >
-      <StudioShowcaseBanner
-        variant="video"
-        accentText="Select Anajak Empire, Next Gen, Engineer, or Soldier and jump straight into production."
-      />
-
       <div className="mb-6">
         <PromptBar
           value={quickPrompt}
           onChange={setQuickPrompt}
           onGenerate={handleQuickLaunch}
-          placeholder="Launch a scene, photo grid, or voice pass..."
+          expandOnFocus
+          placeholder="Launch a video scene or attach a frame with +..."
+        />
+      </div>
+
+      <div className="mb-6">
+        <TemplateStrip
+          variant="composer"
+          category="all"
+          onSelect={(presetPrompt) => {
+            setQuickPrompt(presetPrompt);
+          }}
         />
       </div>
 
@@ -47,20 +51,24 @@ export function HomePage() {
           </span>
           <div>
             <div className="text-sm font-semibold text-white">
-              {user ? `${user.credits} credits available` : 'Sign in to track credits'}
+              {user
+                ? user.credits >= 24
+                  ? `${user.credits} credits ready — enough for ~${Math.floor(user.credits / 12)} videos or ${Math.floor(user.credits / 4)} photo grids`
+                  : `Low balance (${user.credits} cr) — top up to keep rendering`
+                : 'Sign in to claim 300 starter credits'}
             </div>
             <div className="text-xs text-[#a1a6b3]">
-              Top up packages or manage your monthly subscription anytime.
+              Predictable per-render pricing. Credits never expire on packs.
             </div>
           </div>
         </div>
 
-        <Link to="/credits" className="btn-gold px-5 py-2 text-xs">
-          Credits &amp; Billing
+        <Link to="/credits" className="btn-gold min-h-[44px] px-5 py-2 text-xs">
+          {user && user.credits < 24 ? 'Top Up from $9' : 'Add Credits'}
         </Link>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
         {STUDIO_LINKS.map((tool) => {
           const Icon = tool.icon;
           return (
@@ -92,9 +100,22 @@ export function HomePage() {
         </h2>
 
         {creations.length === 0 ? (
-          <p className="text-sm text-[#a1a6b3]">
-            No renders yet. Pick a tool above to create your first clip, photo, or voice track.
-          </p>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <p className="text-sm text-[#a1a6b3]">
+              Start your first render in 1 click:
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <Link to="/text-to-photo" className="btn-obsidian min-h-[40px] px-4 py-1.5 text-xs font-bold">
+                4-Up Product Shot (4 cr) →
+              </Link>
+              <Link to="/generate-video" className="btn-obsidian min-h-[40px] px-4 py-1.5 text-xs font-bold">
+                16:9 Video Clip (12 cr) →
+              </Link>
+              <Link to="/clone-voices" className="btn-obsidian min-h-[40px] px-4 py-1.5 text-xs font-bold">
+                Clone Your Voice (6 cr) →
+              </Link>
+            </div>
+          </div>
         ) : (
           <div className="flex flex-col gap-3">
             {creations.slice(0, 8).map((item) => (

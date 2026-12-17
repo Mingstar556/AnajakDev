@@ -33,6 +33,7 @@ export function Ch06WorkflowWorkbench() {
           opacity: 1,
           rotate: (i) => [-2, 1, -1, 2][i],
           stagger: 0.1,
+          force3D: true,
           ease: 'none',
           scrollTrigger: {
             trigger: sectionRef.current,
@@ -50,6 +51,7 @@ export function Ch06WorkflowWorkbench() {
           y: 0,
           scale: 1,
           opacity: 1,
+          force3D: true,
           ease: 'none',
           scrollTrigger: {
             trigger: sectionRef.current,
@@ -84,24 +86,23 @@ export function Ch06WorkflowWorkbench() {
         <div className="grid grid-cols-1 lg:grid-cols-[380px_minmax(0,1fr)] xl:grid-cols-[410px_minmax(0,1fr)] gap-7 items-center">
           <div className="flex flex-col gap-2.5">
             {STACKED_STEPS.map((step) => (
-              <div
-                key={step.num}
-                className={`ch06-step-card ${step.bg} ${step.tilt} text-[#101216] rounded-2xl p-4 shadow-xl border border-black/15 flex items-center gap-4 hover:rotate-0 transition-transform duration-300`}
-              >
-                <span className="font-bold-display text-5xl leading-none shrink-0 tracking-tighter">
-                  {step.num}
-                </span>
-                <div>
-                  <h3 className="font-athletic text-base leading-tight">{step.title}</h3>
-                  <p className="mt-0.5 text-xs font-semibold text-[#101216]/85 leading-snug">
-                    {step.body}
-                  </p>
+              <div key={step.num} className={`ch06-step-card ${step.tilt} will-change-[transform,opacity]`}>
+                <div className={`${step.bg} text-[#101216] rounded-2xl p-4 shadow-xl border border-black/15 flex items-center gap-4 hover:-translate-y-1 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]`}>
+                  <span className="font-bold-display text-5xl leading-none shrink-0 tracking-tighter">
+                    {step.num}
+                  </span>
+                  <div>
+                    <h3 className="font-athletic text-base leading-tight">{step.title}</h3>
+                    <p className="mt-0.5 text-xs font-semibold text-[#101216]/85 leading-snug">
+                      {step.body}
+                    </p>
+                  </div>
                 </div>
               </div>
             ))}
           </div>
 
-          <div className="ch06-workbench glass-card p-5 xl:p-6 border-white/15 bg-[#16191e]/95 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.8)]">
+          <div className="ch06-workbench glass-card gsap-scrub-card will-change-[transform,opacity] p-5 xl:p-6 border-white/15 bg-[#16191e]/95 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.8)]">
             <div className="flex items-center justify-between gap-2 pb-3.5 border-b border-white/10">
               <div className="flex flex-wrap items-center gap-1">
                 {WORKBENCH_MODES.map((m) => (

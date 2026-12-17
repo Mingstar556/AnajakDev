@@ -28,6 +28,8 @@ export function Ch08LightingFanOut() {
           rotate: 0,
           scale: 1,
           opacity: 1,
+          stagger: 0.04,
+          force3D: true,
           ease: 'none',
           scrollTrigger: {
             trigger: sectionRef.current,
@@ -65,37 +67,38 @@ export function Ch08LightingFanOut() {
           {LIGHTING_PASSES.map((pass, idx) => {
             const active = selectedPass === idx;
             return (
-              <button
-                key={pass.code}
-                type="button"
-                onClick={() => setSelectedPass(idx)}
-                className={`ch08-fan-card group relative aspect-[3/4] max-h-[395px] rounded-3xl border p-5 flex flex-col justify-between text-left transition-all duration-300 cursor-pointer bg-gradient-to-br ${pass.grad} ${
-                  active
-                    ? 'border-white shadow-[0_26px_65px_-14px_rgba(0,0,0,0.85)] -translate-y-2'
-                    : 'border-white/15 hover:border-white/45'
-                }`}
-              >
-                <div className="flex items-center justify-between w-full">
-                  <span
-                    className="font-mono text-[10px] font-bold px-2.5 py-1 rounded-full bg-black/55"
-                    style={{ color: pass.accent }}
-                  >
-                    {pass.code}
-                  </span>
-                  {active && (
-                    <span className="font-mono text-[10px] text-white bg-black/60 px-2 py-0.5 rounded-full">
-                      Selected
+              <div key={pass.code} className="ch08-fan-card will-change-[transform,opacity]">
+                <button
+                  type="button"
+                  onClick={() => setSelectedPass(idx)}
+                  className={`w-full h-full group relative aspect-[3/4] max-h-[395px] rounded-3xl border p-5 flex flex-col justify-between text-left transition-[transform,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer bg-gradient-to-br ${pass.grad} ${
+                    active
+                      ? 'border-white shadow-[0_26px_65px_-14px_rgba(0,0,0,0.85)] -translate-y-2'
+                      : 'border-white/15 hover:border-white/45 hover:-translate-y-1'
+                  }`}
+                >
+                  <div className="flex items-center justify-between w-full">
+                    <span
+                      className="font-mono text-[10px] font-bold px-2.5 py-1 rounded-full bg-black/55"
+                      style={{ color: pass.accent }}
+                    >
+                      {pass.code}
                     </span>
-                  )}
-                </div>
-
-                <div>
-                  <div className="font-athletic text-lg xl:text-xl text-white tracking-wide">
-                    {pass.title}
+                    {active && (
+                      <span className="font-mono text-[10px] text-white bg-black/60 px-2 py-0.5 rounded-full">
+                        Selected
+                      </span>
+                    )}
                   </div>
-                  <p className="mt-1 text-xs text-white/75 leading-snug">{pass.note}</p>
-                </div>
-              </button>
+
+                  <div>
+                    <div className="font-athletic text-lg xl:text-xl text-white tracking-wide">
+                      {pass.title}
+                    </div>
+                    <p className="mt-1 text-xs text-white/75 leading-snug">{pass.note}</p>
+                  </div>
+                </button>
+              </div>
             );
           })}
         </div>

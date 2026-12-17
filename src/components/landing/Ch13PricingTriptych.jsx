@@ -22,6 +22,7 @@ export function Ch13PricingTriptych() {
           y: 0,
           x: 0,
           opacity: 1,
+          force3D: true,
           ease: 'none',
           scrollTrigger: {
             trigger: sectionRef.current,
@@ -38,6 +39,7 @@ export function Ch13PricingTriptych() {
         {
           y: 0,
           opacity: 1,
+          force3D: true,
           ease: 'none',
           scrollTrigger: {
             trigger: sectionRef.current,
@@ -55,6 +57,7 @@ export function Ch13PricingTriptych() {
           y: 0,
           x: 0,
           opacity: 1,
+          force3D: true,
           ease: 'none',
           scrollTrigger: {
             trigger: sectionRef.current,
@@ -111,10 +114,10 @@ export function Ch13PricingTriptych() {
             return (
               <div
                 key={tier.id}
-                className={`${animClass} rounded-3xl p-5 xl:p-6 flex flex-col justify-between ${
+                className={`${animClass} will-change-[transform,opacity] rounded-3xl p-5 xl:p-6 flex flex-col justify-between ${
                   tier.featured
                     ? 'bg-[#1d202b] border border-[#8429ff]/65 shadow-[0_28px_80px_-20px_rgba(132,41,255,0.38)]'
-                    : 'glass-card border-white/12'
+                    : 'glass-card gsap-scrub-card border-white/12'
                 }`}
               >
                 <div>

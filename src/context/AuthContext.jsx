@@ -11,11 +11,31 @@ function getInitials(name) {
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
 
+function sanitizeStoredUser(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  if (typeof raw.id !== 'string' || !raw.id) return null;
+  if (typeof raw.name !== 'string' || !raw.name) return null;
+  if (typeof raw.email !== 'string' || !raw.email) return null;
+  if (raw.provider !== 'google' && raw.provider !== 'email') return null;
+  if (!Number.isFinite(raw.credits) || raw.credits < 0) return null;
+  return {
+    id: raw.id,
+    name: raw.name.slice(0, 80),
+    email: raw.email.slice(0, 120),
+    provider: raw.provider,
+    avatarInitials: getInitials(raw.name),
+    credits: Math.floor(raw.credits),
+  };
+}
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
-      return saved ? JSON.parse(saved) : null;
+      if (!saved) return null;
+      const valid = sanitizeStoredUser(JSON.parse(saved));
+      if (!valid) localStorage.removeItem(STORAGE_KEY);
+      return valid;
     } catch {
       return null;
     }
@@ -71,13 +91,22 @@ export function AuthProvider({ children }) {
   };
 
   const addCredits = (amount) => {
-    setUser((prev) => (prev ? { ...prev, credits: prev.credits + amount } : prev));
+    if (!Number.isFinite(amount) || amount <= 0) return;
+    setUser((prev) => (prev ? { ...prev, credits: prev.credits + Math.floor(amount) } : prev));
+  };
+
+  const hasEnoughCredits = (cost) => {
+    if (!user) return false;
+    return user.credits >= cost;
   };
 
   const spendCredits = (amount) => {
+    if (!Number.isFinite(amount) || amount <= 0) return true;
+    if (!user || user.credits < amount) return false;
     setUser((prev) =>
-      prev ? { ...prev, credits: Math.max(0, prev.credits - amount) } : prev,
+      prev ? { ...prev, credits: Math.max(0, prev.credits - Math.floor(amount)) } : prev,
     );
+    return true;
   };
 
   const logout = () => setUser(null);
@@ -90,6 +119,7 @@ export function AuthProvider({ children }) {
         signupWithEmail,
         loginWithGoogle,
         addCredits,
+        hasEnoughCredits,
         spendCredits,
         logout,
       }}

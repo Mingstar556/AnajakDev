@@ -26,6 +26,8 @@ export const ScrollSpineSVG = forwardRef(function ScrollSpineSVG(_, pathRef) {
           stroke="url(#anajak-spine-grad)"
           strokeWidth="2"
           strokeOpacity="0.35"
+          vectorEffect="non-scaling-stroke"
+          style={{ willChange: 'stroke-dashoffset' }}
         />
       </svg>
     </div>

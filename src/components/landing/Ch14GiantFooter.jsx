@@ -16,12 +16,13 @@ export function Ch14GiantFooter() {
     const ctx = gsap.context(() => {
       gsap.fromTo(
         '.ch14-wordmark',
-        { scale: 0.88, y: 45, letterSpacing: '0.08em', opacity: 0.35 },
+        { scale: 0.9, scaleX: 1.08, y: 42, opacity: 0.35 },
         {
           scale: 1,
+          scaleX: 1,
           y: 0,
-          letterSpacing: '-0.02em',
           opacity: 1,
+          force3D: true,
           ease: 'none',
           scrollTrigger: {
             trigger: sectionRef.current,

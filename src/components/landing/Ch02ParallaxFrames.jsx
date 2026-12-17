@@ -20,6 +20,7 @@ export function Ch02ParallaxFrames() {
         {
           rotate: 110,
           scale: 1.08,
+          force3D: true,
           ease: 'none',
           scrollTrigger: {
             trigger: sectionRef.current,
@@ -36,6 +37,7 @@ export function Ch02ParallaxFrames() {
         {
           y: -55,
           rotate: 2,
+          force3D: true,
           ease: 'none',
           scrollTrigger: {
             trigger: sectionRef.current,
@@ -52,6 +54,7 @@ export function Ch02ParallaxFrames() {
         {
           y: -105,
           rotate: -2,
+          force3D: true,
           ease: 'none',
           scrollTrigger: {
             trigger: sectionRef.current,
@@ -68,12 +71,31 @@ export function Ch02ParallaxFrames() {
         {
           y: -165,
           scale: 1.04,
+          force3D: true,
           ease: 'none',
           scrollTrigger: {
             trigger: sectionRef.current,
             start: 'top bottom',
             end: 'bottom top',
             scrub: 0.45,
+          },
+        }
+      );
+
+      gsap.fromTo(
+        '.ch02-copy-shell',
+        { y: 26, opacity: 0.35, scale: 0.97 },
+        {
+          y: 0,
+          opacity: 1,
+          scale: 1,
+          force3D: true,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: 'top 85%',
+            end: 'center 55%',
+            scrub: 0.5,
           },
         }
       );
@@ -88,10 +110,10 @@ export function Ch02ParallaxFrames() {
       ref={sectionRef}
       className="snap-start relative min-h-[100dvh] w-full flex flex-col justify-center items-center pt-[92px] pb-8 px-6 xl:px-12 overflow-hidden bg-gradient-to-b from-[#141519] via-[#171721] to-[#191826]"
     >
-      <div className="relative max-w-[1360px] w-full h-[640px] flex items-center justify-center">
+      <div className="relative max-w-[1360px] w-full md:h-[640px] py-12 md:py-0 flex items-center justify-center">
         <div
           aria-hidden="true"
-          className="ch02-orbital-ring pointer-events-none absolute w-[420px] h-[420px] rounded-full border border-dashed border-[#8429ff]/35"
+          className="ch02-orbital-ring pointer-events-none absolute w-[420px] h-[420px] rounded-full border border-dashed border-[#8429ff]/35 will-change-transform"
         />
 
         {/* 6 Floating Parallax Gallery Cards with rich 2D & Human Posing Artworks */}
@@ -102,7 +124,7 @@ export function Ch02ParallaxFrames() {
             <div
               key={frame.tag}
               data-depth={frame.depth}
-              className={`hidden md:flex absolute ${frame.pos} rounded-2xl border border-white/15 bg-gradient-to-br ${frame.grad} overflow-hidden flex-col justify-between shadow-2xl pointer-events-none select-none`}
+              className={`hidden md:flex absolute ${frame.pos} rounded-2xl border border-white/15 bg-gradient-to-br ${frame.grad} overflow-hidden flex-col justify-between shadow-2xl pointer-events-none select-none will-change-transform`}
             >
               {artUrl && (
                 <img
@@ -123,7 +145,7 @@ export function Ch02ParallaxFrames() {
           );
         })}
 
-        <div className="relative z-20 max-w-xl text-center px-6 py-8 rounded-3xl bg-[#141519]/80 backdrop-blur-md border border-white/10 shadow-2xl">
+        <div className="ch02-copy-shell relative z-20 max-w-xl text-center px-6 py-8 rounded-3xl bg-[#141519]/80 backdrop-blur-md border border-white/10 shadow-2xl will-change-[transform,opacity]">
           <span className="font-mono text-[11px] uppercase tracking-widest text-[#7c8cff]">
             CHAPTER 02 // VISUAL CRAFT
           </span>

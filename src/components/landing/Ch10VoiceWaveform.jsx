@@ -14,18 +14,37 @@ export function Ch10VoiceWaveform() {
   const barsRef = useRef([]);
   const [selectedProfile, setSelectedProfile] = useState(VOICE_PROFILES[0]);
   const [playing, setPlaying] = useState(true);
+  const [isVisible, setIsVisible] = useState(false);
+  const smoothRef = useRef({ speed: VOICE_PROFILES[0].speed, amp: VOICE_PROFILES[0].amp });
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(
+      ([entry]) => setIsVisible(entry.isIntersecting),
+      { threshold: 0.05 },
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
 
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) return;
+    if (reduced || !playing || !isVisible) return;
 
     let rafId = 0;
     const start = performance.now();
 
     const animate = (now) => {
+      if (document.visibilityState !== 'visible') {
+        rafId = requestAnimationFrame(animate);
+        return;
+      }
       const t = (now - start) / 1000;
-      const mult = playing ? selectedProfile.speed : 0.45;
-      const amp = playing ? selectedProfile.amp : 0.32;
+      smoothRef.current.speed += (selectedProfile.speed - smoothRef.current.speed) * 0.08;
+      smoothRef.current.amp += (selectedProfile.amp - smoothRef.current.amp) * 0.08;
+      const mult = smoothRef.current.speed;
+      const amp = smoothRef.current.amp;
 
       barsRef.current.forEach((bar, i) => {
         if (!bar) return;
@@ -34,6 +53,7 @@ export function Ch10VoiceWaveform() {
         const envelope = Math.sin((i / WAVE_BARS.length) * Math.PI);
         const scale = 0.2 + amp * (0.42 + 0.58 * Math.abs(primary * 0.65 + harmonic * 0.35)) * (0.45 + 0.55 * envelope);
         bar.style.transform = `scaleY(${scale.toFixed(3)})`;
+        bar.style.opacity = (0.6 + 0.4 * Math.min(1, scale)).toFixed(2);
       });
 
       rafId = requestAnimationFrame(animate);
@@ -41,7 +61,7 @@ export function Ch10VoiceWaveform() {
 
     rafId = requestAnimationFrame(animate);
     return () => cancelAnimationFrame(rafId);
-  }, [playing, selectedProfile]);
+  }, [playing, selectedProfile, isVisible]);
 
   return (
     <section

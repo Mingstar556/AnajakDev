@@ -70,6 +70,7 @@ export function Ch11BuiltForMakers() {
           y: 0,
           opacity: 1,
           stagger: 0.1,
+          force3D: true,
           ease: 'none',
           scrollTrigger: {
             trigger: sectionRef.current,
@@ -138,7 +139,7 @@ export function Ch11BuiltForMakers() {
             ))}
           </div>
 
-          <div className="mt-4 text-center max-w-2xl mx-auto">
+          <div key={activeMaker.role} className="mt-4 text-center max-w-2xl mx-auto fade-up">
             <p className="text-sm sm:text-base text-[#d2d6e0]">{activeMaker.summary}</p>
             <Link
               to={activeMaker.ctaTo}
@@ -151,11 +152,11 @@ export function Ch11BuiltForMakers() {
 
         <div className="mt-7 grid grid-cols-1 md:grid-cols-3 gap-5">
           {GUIDE_CARDS.map((card) => (
-            <Link
-              key={card.title}
-              to={card.to}
-              className={`ch11-guide-card ${card.bg} group rounded-3xl p-4 text-[#101216] shadow-2xl border border-black/15 flex flex-col justify-between transition-transform duration-300 hover:-translate-y-1.5`}
-            >
+            <div key={card.title} className="ch11-guide-card will-change-[transform,opacity]">
+              <Link
+                to={card.to}
+                className={`${card.bg} h-full group rounded-3xl p-4 text-[#101216] shadow-2xl border border-black/15 flex flex-col justify-between transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1.5`}
+              >
               <div className={`h-32 xl:h-36 rounded-2xl bg-gradient-to-br ${card.grad} border border-black/20 p-3 flex items-end justify-between`}>
                 <span className="font-mono text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-full bg-black/55 text-white">
                   {card.sub}
@@ -171,7 +172,8 @@ export function Ch11BuiltForMakers() {
                   open →
                 </span>
               </div>
-            </Link>
+              </Link>
+            </div>
           ))}
         </div>
       </div>

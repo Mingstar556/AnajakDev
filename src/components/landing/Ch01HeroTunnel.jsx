@@ -9,8 +9,8 @@ import { BACKGROUND_GALLERY, generateShowcaseGallery } from '../../utils/showcas
 gsap.registerPlugin(ScrollTrigger);
 
 const FLOAT_POSITIONS = [
-  'left-8 xl:left-16 top-24 w-36 h-48 -rotate-6 ch01-art-tl',
-  'right-8 xl:right-16 top-24 w-36 h-48 rotate-6 ch01-art-tr',
+  'left-8 xl:left-16 top-28 w-36 h-48 -rotate-6 ch01-art-tl',
+  'right-8 xl:right-16 top-28 w-36 h-48 rotate-6 ch01-art-tr',
   'left-10 xl:left-20 bottom-10 w-40 h-44 rotate-3 ch01-art-bl',
   'right-10 xl:right-20 bottom-10 w-40 h-44 -rotate-3 ch01-art-br',
 ];
@@ -29,25 +29,47 @@ export function Ch01HeroTunnel({
 }) {
   const sectionRef = useRef(null);
   const artMap = useMemo(() => generateShowcaseGallery(), []);
+  const prefersReduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   useEffect(() => {
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) return;
 
     const ctx = gsap.context(() => {
-      gsap.from('.hero-intro-pop', {
-        y: 12,
-        duration: 0.5,
-        stagger: 0.05,
-        ease: 'power2.out',
-      });
+      gsap.fromTo(
+        '.hero-intro-pop',
+        { y: 18, opacity: 0, scale: 0.985 },
+        {
+          y: 0,
+          opacity: 1,
+          scale: 1,
+          duration: 0.7,
+          stagger: 0.08,
+          ease: 'expo.out',
+          force3D: true,
+        }
+      );
+
+      gsap.fromTo(
+        '.ch01-art-inner',
+        { scale: 0.92, opacity: 0 },
+        {
+          scale: 1,
+          opacity: 1,
+          duration: 0.9,
+          stagger: 0.08,
+          ease: 'power3.out',
+          force3D: true,
+        }
+      );
 
       gsap.fromTo(
         '.tunnel-corridor',
-        { scale: 1, opacity: 1 },
+        { scale: 1, z: 0, opacity: 1 },
         {
           scale: 2.45,
+          z: 240,
           opacity: 0,
+          force3D: true,
           ease: 'none',
           scrollTrigger: {
             trigger: sectionRef.current,
@@ -68,6 +90,7 @@ export function Ch01HeroTunnel({
           y: -110,
           scale: 1.25,
           opacity: 0,
+          force3D: true,
           ease: 'none',
           scrollTrigger: { trigger: sectionRef.current, start: 'top top', end: 'bottom top', scrub: 0.45 },
         }
@@ -80,6 +103,7 @@ export function Ch01HeroTunnel({
           y: -110,
           scale: 1.25,
           opacity: 0,
+          force3D: true,
           ease: 'none',
           scrollTrigger: { trigger: sectionRef.current, start: 'top top', end: 'bottom top', scrub: 0.45 },
         }
@@ -92,6 +116,7 @@ export function Ch01HeroTunnel({
           y: 110,
           scale: 1.25,
           opacity: 0,
+          force3D: true,
           ease: 'none',
           scrollTrigger: { trigger: sectionRef.current, start: 'top top', end: 'bottom top', scrub: 0.45 },
         }
@@ -104,6 +129,7 @@ export function Ch01HeroTunnel({
           y: 110,
           scale: 1.25,
           opacity: 0,
+          force3D: true,
           ease: 'none',
           scrollTrigger: { trigger: sectionRef.current, start: 'top top', end: 'bottom top', scrub: 0.45 },
         }
@@ -116,6 +142,7 @@ export function Ch01HeroTunnel({
           y: -36,
           scale: 0.94,
           opacity: 0.2,
+          force3D: true,
           ease: 'none',
           scrollTrigger: {
             trigger: sectionRef.current,
@@ -128,38 +155,51 @@ export function Ch01HeroTunnel({
     }, sectionRef);
 
     return () => ctx.revert();
-  }, []);
+  }, [prefersReduced]);
 
   return (
     <section
       id="ch-hero"
       ref={sectionRef}
-      className="snap-start relative min-h-[100dvh] flex items-center justify-center px-4 bg-[#141519] overflow-hidden"
+      className="snap-start relative min-h-[100dvh] pt-24 pb-10 flex items-center justify-center px-4 bg-[#141519] overflow-hidden"
     >
-      <div className="absolute inset-0 overflow-hidden pointer-events-none opacity-15">
-        <video
-          src="/hero-bg.mp4"
-          autoPlay={!window.matchMedia('(prefers-reduced-motion: reduce)').matches}
-          loop
-          muted
-          playsInline
-          className="w-full h-full object-cover"
-        />
-        <div className="absolute inset-0 bg-[#141519]/75" />
-      </div>
+      {!prefersReduced && (
+        <div className="absolute inset-0 overflow-hidden pointer-events-none opacity-15">
+          <video
+            src="/hero-bg.mp4"
+            autoPlay
+            loop
+            muted
+            playsInline
+            preload="metadata"
+            className="w-full h-full object-cover"
+          />
+          <div className="absolute inset-0 bg-[#141519]/75" />
+        </div>
+      )}
 
       {/* Rich 2D Art & Human Posing Background Photos synced to scroll-out */}
       {BACKGROUND_GALLERY.map((art, idx) => (
         <div
           key={art.id}
           aria-hidden="true"
-          className={`hidden lg:block pointer-events-none absolute ${FLOAT_POSITIONS[idx]} rounded-2xl overflow-hidden border border-white/20 shadow-2xl z-[5]`}
+          className={`hidden xl:block pointer-events-none absolute ${FLOAT_POSITIONS[idx]} rounded-2xl overflow-hidden border border-white/20 shadow-2xl z-[5] will-change-[transform,opacity]`}
         >
-          {artMap[art.id] && (
-            <img src={artMap[art.id]} alt="" className="w-full h-full object-cover" />
-          )}
-          <div className="absolute inset-x-0 bottom-0 p-2 bg-gradient-to-t from-black/90 to-transparent">
-            <div className="font-mono text-[9px] text-[#ead191] truncate">{art.tag}</div>
+          <div className="ch01-art-inner w-full h-full relative">
+            {artMap[art.id] && (
+              <img
+                src={artMap[art.id]}
+                alt=""
+                width={160}
+                height={192}
+                loading="lazy"
+                decoding="async"
+                className="w-full h-full object-cover"
+              />
+            )}
+            <div className="absolute inset-x-0 bottom-0 p-2 bg-gradient-to-t from-black/90 to-transparent">
+              <div className="font-mono text-[9px] text-[#ead191] truncate">{art.tag}</div>
+            </div>
           </div>
         </div>
       ))}

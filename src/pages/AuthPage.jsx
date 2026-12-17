@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { GoogleSignInModal } from '../components/GoogleSignInModal';
+import { GoogleIcon } from '../components/BrandIcons';
 import { useAuth } from '../context/AuthContext';
 
 export function AuthPage({ mode }) {
@@ -47,7 +48,7 @@ export function AuthPage({ mode }) {
   };
 
   return (
-    <div className="min-h-screen bg-[#141519] text-[#f5f6f8] relative overflow-x-hidden">
+    <div className="min-h-[100dvh] bg-[#141519] text-[#f5f6f8] relative overflow-x-clip">
       <div className="bubble-orb w-80 h-80 bg-[#7c8cff]/14 top-12 -left-20" />
 
       <main className="max-w-md mx-auto px-4 pt-28 pb-20">
@@ -64,9 +65,10 @@ export function AuthPage({ mode }) {
           <button
             type="button"
             onClick={() => setGoogleOpen(true)}
-            className="btn-obsidian w-full py-2.5 mt-6 text-sm font-semibold"
+            className="btn-obsidian w-full min-h-[44px] py-2.5 mt-6 text-sm font-semibold"
           >
-            Continue with Google
+            <GoogleIcon size={16} />
+            <span>Continue with Google</span>
           </button>
 
           <div className="my-5 flex items-center gap-3 text-xs text-[#6c6860]">

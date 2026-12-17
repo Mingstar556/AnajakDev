@@ -3,7 +3,6 @@ import { NavLink, Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   Film,
   Image as ImageIcon,
-  Clapperboard,
   Mic,
   Volume2,
   LogOut,
@@ -11,14 +10,16 @@ import {
   Plus,
   Menu,
   X,
+  PanelLeft,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useStudio } from '../context/StudioContext';
 
 export const STUDIO_LINKS = [
   {
-    to: '/text-to-video',
-    label: 'Text to Video',
-    desc: 'Generate 1080p motion clips with camera direction and lighting presets.',
+    to: '/generate-video',
+    label: 'Generate video',
+    desc: 'Create 1080p clips from prompts or animate still frames in one chat studio.',
     icon: Film,
   },
   {
@@ -26,12 +27,6 @@ export const STUDIO_LINKS = [
     label: 'Text to Photo',
     desc: 'Render four studio lighting variants from a single prompt.',
     icon: ImageIcon,
-  },
-  {
-    to: '/photo-to-video',
-    label: 'Photo to Video',
-    desc: 'Animate still images seamlessly with zoom, pan, or parallax drift.',
-    icon: Clapperboard,
   },
   {
     to: '/clone-voices',
@@ -54,8 +49,10 @@ function hasVisitedCookie() {
 
 export function Navbar() {
   const { user, logout } = useAuth();
+  const { drawerOpen, setDrawerOpen } = useStudio();
   const navigate = useNavigate();
   const location = useLocation();
+  const isStudioRoute = !['/', '/login', '/signup'].includes(location.pathname);
   const [returningVisitor] = useState(() => hasVisitedCookie());
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -65,7 +62,8 @@ export function Navbar() {
 
   useEffect(() => {
     if (typeof document !== 'undefined' && !hasVisitedCookie()) {
-      document.cookie = 'anajak_visited=1; max-age=31536000; path=/; SameSite=Lax';
+      const secureFlag = window.location.protocol === 'https:' ? '; Secure' : '';
+      document.cookie = `anajak_visited=1; max-age=31536000; path=/; SameSite=Lax${secureFlag}`;
     }
   }, []);
 
@@ -100,23 +98,65 @@ export function Navbar() {
     setMobileOpen(false);
   }, [location.pathname]);
 
+  useEffect(() => {
+    const onResize = () => resetPillToActive();
+    window.addEventListener('resize', onResize, { passive: true });
+    let cancelled = false;
+    document.fonts?.ready.then(() => {
+      if (!cancelled) resetPillToActive();
+    });
+    return () => {
+      cancelled = true;
+      window.removeEventListener('resize', onResize);
+    };
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setMobileOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileOpen]);
+
   return (
     <header className={`fixed top-0 inset-x-0 z-50 w-full top-nav ${scrolled ? 'is-scrolled' : ''}`}>
       <div className="w-full max-w-[1480px] mx-auto h-[76px] sm:h-[86px] px-5 sm:px-10 flex items-center justify-between gap-5">
-        <Link
-          to="/"
-          className="inline-flex items-center py-1 rounded-lg hover:opacity-90 transition-opacity shrink-0"
-        >
-          <span className="font-bold-display tracking-wide text-[1.75rem] sm:text-[2.1rem] text-white leading-none">
-            anajak.dev
-          </span>
-        </Link>
+        <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+          {isStudioRoute && (
+            <button
+              type="button"
+              onClick={() => setDrawerOpen((o) => !o)}
+              aria-label={drawerOpen ? 'Close workspace menu' : 'Open workspace menu'}
+              aria-expanded={drawerOpen}
+              aria-controls="studio-side-drawer"
+              title="Workspace Menu (Ctrl+B)"
+              className={`-mt-2.5 sm:-mt-3 w-10 h-10 sm:w-11 sm:h-11 rounded-full border grid place-items-center transition-[transform,border-color,background-color,color] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-95 cursor-pointer ${
+                drawerOpen
+                  ? 'bg-white text-[#141519] border-white shadow-sm'
+                  : 'bg-white/[0.06] text-[#ead191] border-white/15 hover:bg-white/12 hover:border-white/30'
+              }`}
+            >
+              <PanelLeft size={17} />
+            </button>
+          )}
+
+          <Link
+            to="/"
+            className="inline-flex items-center py-1 rounded-lg hover:opacity-90 transition-opacity shrink-0"
+          >
+            <span className="font-bold-display tracking-wide text-[1.6rem] sm:text-[2.1rem] text-white leading-none">
+              anajak.dev
+            </span>
+          </Link>
+        </div>
 
         <nav
           ref={navRef}
           onMouseLeave={resetPillToActive}
           aria-label="Studio navigation"
-          className="hidden lg:flex items-center gap-1 relative p-1 rounded-full"
+          className="hidden xl:flex items-center gap-1 relative p-1 rounded-full"
         >
           <span
             aria-hidden="true"
@@ -136,8 +176,10 @@ export function Navbar() {
                 to={item.to}
                 data-active={isCurrent ? 'true' : 'false'}
                 onMouseEnter={(e) => movePillToEl(e.currentTarget)}
+                onFocus={(e) => movePillToEl(e.currentTarget)}
+                onBlur={resetPillToActive}
                 className={({ isActive }) =>
-                  `relative z-10 inline-flex items-center px-4 py-2 rounded-full text-[15px] xl:text-base font-bold transition-colors duration-300 whitespace-nowrap ${
+                  `relative z-10 inline-flex items-center min-h-[44px] px-4 py-2 rounded-full text-[15px] font-bold transition-colors duration-300 whitespace-nowrap ${
                     isActive
                       ? 'text-[#141519] bg-white shadow-sm'
                       : 'text-[#d0d4e0] hover:text-white'
@@ -153,8 +195,10 @@ export function Navbar() {
             to="/credits"
             data-active={location.pathname === '/credits' ? 'true' : 'false'}
             onMouseEnter={(e) => movePillToEl(e.currentTarget)}
+            onFocus={(e) => movePillToEl(e.currentTarget)}
+            onBlur={resetPillToActive}
             className={({ isActive }) =>
-              `relative z-10 inline-flex items-center px-4 py-2 rounded-full text-[15px] xl:text-base font-bold transition-colors duration-300 whitespace-nowrap ${
+              `relative z-10 inline-flex items-center min-h-[44px] px-4 py-2 rounded-full text-[15px] font-bold transition-colors duration-300 whitespace-nowrap ${
                 isActive
                   ? 'text-[#141519] bg-white shadow-sm'
                   : 'text-[#d0d4e0] hover:text-white'
@@ -170,15 +214,17 @@ export function Navbar() {
             <>
               <Link
                 to="/credits"
-                title="Credits & Billing"
-                className="btn-obsidian px-3.5 py-2 text-sm font-bold font-mono border-white/15"
+                title={user.credits <= 24 ? 'Low credits — top up' : 'Credits & Billing'}
+                className={`btn-obsidian min-h-[44px] px-3.5 py-2 text-sm font-bold font-mono ${
+                  user.credits <= 24 ? 'border-[#ead191]/60 text-[#ead191]' : 'border-white/15'
+                }`}
               >
                 <Coins size={14} className="text-[#d8b86a]" />
                 <span>{user.credits}</span>
                 <Plus size={13} className="text-[#d8b86a]" />
               </Link>
 
-              <Link to="/home" className="btn-obsidian px-3 py-1.5 text-sm font-bold">
+              <Link to="/home" className="btn-obsidian min-h-[44px] px-3 py-1.5 text-sm font-bold">
                 <span className="w-6 h-6 rounded-full bg-white text-[#141519] font-extrabold text-xs grid place-items-center">
                   {user.avatarInitials}
                 </span>
@@ -192,7 +238,7 @@ export function Navbar() {
                   navigate('/');
                 }}
                 aria-label="Log out"
-                className="btn-obsidian w-9 h-9 p-0"
+                className="btn-obsidian w-11 h-11 p-0"
               >
                 <LogOut size={15} />
               </button>
@@ -218,7 +264,9 @@ export function Navbar() {
             type="button"
             onClick={() => setMobileOpen((o) => !o)}
             aria-label="Toggle navigation menu"
-            className="lg:!hidden btn-obsidian w-10 h-10 p-0"
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-nav-drawer"
+            className="xl:!hidden btn-obsidian w-11 h-11 p-0"
           >
             {mobileOpen ? <X size={18} /> : <Menu size={18} />}
           </button>
@@ -226,13 +274,16 @@ export function Navbar() {
       </div>
 
       {mobileOpen && (
-        <div className="lg:hidden bg-[#141519]/95 backdrop-blur-xl border-t border-white/10 px-5 py-4 flex flex-col gap-1.5 pop-open">
+        <div
+          id="mobile-nav-drawer"
+          className="xl:hidden bg-[#141519]/95 backdrop-blur-xl border-t border-white/10 px-5 py-4 flex flex-col gap-1.5 pop-open"
+        >
           {STUDIO_LINKS.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
               className={({ isActive }) =>
-                `px-4 py-2.5 rounded-xl text-sm font-bold transition-colors ${
+                `min-h-[44px] flex items-center px-4 py-2.5 rounded-xl text-sm font-bold transition-colors ${
                   isActive ? 'bg-white text-[#141519]' : 'text-[#c2c7d4] hover:bg-white/10 hover:text-white'
                 }`
               }
@@ -243,7 +294,7 @@ export function Navbar() {
           <NavLink
             to="/credits"
             className={({ isActive }) =>
-              `px-4 py-2.5 rounded-xl text-sm font-bold transition-colors ${
+              `min-h-[44px] flex items-center px-4 py-2.5 rounded-xl text-sm font-bold transition-colors ${
                 isActive ? 'bg-white text-[#141519]' : 'text-[#c2c7d4] hover:bg-white/10 hover:text-white'
               }`
             }

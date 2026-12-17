@@ -1,13 +1,28 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
-import { Lock, X, ArrowRight } from 'lucide-react';
+import { Lock, X, ArrowRight, Mail } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { GoogleSignInModal } from './GoogleSignInModal';
+import { GoogleIcon } from './BrandIcons';
 
 export function AuthGateModal({ open, onClose, actionLabel = 'generate content' }) {
   const { loginWithGoogle } = useAuth();
   const [googlePickerOpen, setGooglePickerOpen] = useState(false);
+
+  useEffect(() => {
+    if (!open && !googlePickerOpen) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape' && !googlePickerOpen) onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [open, googlePickerOpen, onClose]);
 
   if (!open && !googlePickerOpen) return null;
 
@@ -18,6 +33,9 @@ export function AuthGateModal({ open, onClose, actionLabel = 'generate content' 
           role="dialog"
           aria-modal="true"
           aria-label="Sign in required"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) onClose();
+          }}
           className="fixed inset-0 z-[200] bg-black/80 backdrop-blur-md grid place-items-center p-6"
         >
           <div className="w-full max-w-md glass-card p-7 border-[#c8a45d]/30 shadow-2xl pop-open">
@@ -30,32 +48,33 @@ export function AuthGateModal({ open, onClose, actionLabel = 'generate content' 
                 type="button"
                 onClick={onClose}
                 aria-label="Close dialog"
-                className="btn-obsidian w-9 h-9 p-0"
+                className="btn-obsidian w-11 h-11 p-0"
               >
                 <X size={16} />
               </button>
             </div>
 
             <h2 className="font-display text-xl font-bold text-[#f2f0eb]">
-              Sign in to continue
+              Claim 300 free studio credits to {actionLabel}
             </h2>
             <p className="mt-2 text-sm text-[#a29e95]">
-              Create a free account or log in to {actionLabel} and save your work.
+              No card required · Takes 10 seconds to save your work and start rendering.
             </p>
 
             <div className="mt-6 flex flex-col gap-3">
               <button
                 type="button"
                 onClick={() => setGooglePickerOpen(true)}
-                className="btn-obsidian w-full py-2.5 text-sm font-semibold"
+                className="btn-obsidian w-full min-h-[44px] py-2.5 text-sm font-semibold"
               >
-                Continue with Google
+                <GoogleIcon size={16} />
+                <span>Continue with Google</span>
               </button>
 
               <Link
                 to="/signup"
                 onClick={onClose}
-                className="btn-gold w-full py-2.5 text-sm"
+                className="btn-gold w-full min-h-[44px] py-2.5 text-sm"
               >
                 <span>Create account</span>
                 <ArrowRight size={15} />
@@ -64,9 +83,10 @@ export function AuthGateModal({ open, onClose, actionLabel = 'generate content' 
               <Link
                 to="/login"
                 onClick={onClose}
-                className="btn-obsidian w-full py-2.5 text-sm text-[#a29e95]"
+                className="btn-obsidian w-full min-h-[44px] py-2.5 text-sm text-[#a29e95]"
               >
-                Log in with email
+                <Mail size={15} />
+                <span>Log in with email</span>
               </Link>
             </div>
           </div>

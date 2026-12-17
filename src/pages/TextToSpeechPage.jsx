@@ -12,7 +12,7 @@ import { backend } from '../services/backend';
 
 export function TextToSpeechPage() {
   const { clonedVoices, selectedVoiceId, setSelectedVoiceId, addCreation } = useStudio();
-  const { user, spendCredits } = useAuth();
+  const { user, spendCredits, hasEnoughCredits } = useAuth();
 
   const [script, setScript] = useState(
     'Welcome to Anajak Studio. Direct motion, frames, and voice in one place.',
@@ -21,15 +21,22 @@ export function TextToSpeechPage() {
   const [isGenerating, setIsGenerating] = useState(false);
   const [audioUrl, setAudioUrl] = useState(null);
   const [audioBlob, setAudioBlob] = useState(null);
+  const [creditNotice, setCreditNotice] = useState('');
   const [authGateOpen, setAuthGateOpen] = useState(false);
 
   const activeVoice = clonedVoices.find((v) => v.id === selectedVoiceId);
 
-  const handleGenerate = async ({ model = 'Anajak Empire', effort = 'Medium', ratio = '16:9' } = {}) => {
+  const handleGenerate = async ({ model = 'Anajak Empire', modelId = 'empire', effort = 'Medium', ratio = '16:9' } = {}) => {
     if (!user) {
       setAuthGateOpen(true);
       return;
     }
+    const cost = modelId === 'soldier' ? 0 : 2;
+    if (cost > 0 && !hasEnoughCredits(cost)) {
+      setCreditNotice('Need 2 credits for Text to Speech. Switch to Anajak Soldier (Free) or top up.');
+      return;
+    }
+    setCreditNotice('');
     const clean = script.trim() || 'Anajak Studio voice track.';
     setIsGenerating(true);
     try {
@@ -47,7 +54,7 @@ export function TextToSpeechPage() {
       if (audioUrl) URL.revokeObjectURL(audioUrl);
       setAudioBlob(wav);
       setAudioUrl(URL.createObjectURL(wav));
-      spendCredits(2);
+      if (cost > 0) spendCredits(cost);
 
       addCreation({
         tool: 'text-to-speech',

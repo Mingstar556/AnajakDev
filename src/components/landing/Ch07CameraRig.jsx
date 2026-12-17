@@ -5,9 +5,26 @@ import { CAMERA_RIGS } from './chapters';
 
 gsap.registerPlugin(ScrollTrigger);
 
+const RIG_CORE_TRANSFORMS = {
+  'Push In': 'scale(1.06)',
+  Orbit: 'rotateY(14deg)',
+  'Pan Right': 'translateX(10px)',
+  'Crane Tilt': 'translateY(-8px) rotateX(10deg)',
+};
+
 export function Ch07CameraRig() {
   const sectionRef = useRef(null);
   const [activeRig, setActiveRig] = useState(CAMERA_RIGS[0]);
+  const angleRef = useRef(CAMERA_RIGS[0].angle);
+
+  const handleSelectRig = (rig) => {
+    const prevMod = ((angleRef.current % 360) + 360) % 360;
+    let delta = rig.angle - prevMod;
+    if (delta > 180) delta -= 360;
+    if (delta < -180) delta += 360;
+    angleRef.current += delta;
+    setActiveRig(rig);
+  };
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -18,6 +35,7 @@ export function Ch07CameraRig() {
         { rotate: -45 },
         {
           rotate: 135,
+          force3D: true,
           ease: 'none',
           scrollTrigger: {
             trigger: sectionRef.current,
@@ -33,6 +51,7 @@ export function Ch07CameraRig() {
         { rotate: 60 },
         {
           rotate: -120,
+          force3D: true,
           ease: 'none',
           scrollTrigger: {
             trigger: sectionRef.current,
@@ -49,6 +68,7 @@ export function Ch07CameraRig() {
         {
           scale: 1.06,
           rotateY: 18,
+          force3D: true,
           ease: 'none',
           scrollTrigger: {
             trigger: sectionRef.current,
@@ -87,7 +107,7 @@ export function Ch07CameraRig() {
               <button
                 key={rig.id}
                 type="button"
-                onClick={() => setActiveRig(rig)}
+                onClick={() => handleSelectRig(rig)}
                 className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer ${
                   activeRig.id === rig.id
                     ? 'bg-[#8429ff]/20 border-[#8429ff] text-white'
@@ -109,25 +129,25 @@ export function Ch07CameraRig() {
         </div>
 
         {/* Orbital Telemetry Visualizer */}
-        <div className="h-[460px] xl:h-[520px] rounded-3xl bg-[#101318] border border-white/10 perspective-stage relative flex items-center justify-center overflow-hidden shadow-2xl">
+        <div className="h-[340px] sm:h-[460px] xl:h-[520px] rounded-3xl bg-[#101318] border border-white/10 perspective-stage relative flex items-center justify-center overflow-hidden shadow-2xl">
           <svg
             viewBox="0 0 360 360"
-            className="ch07-orbit-outer absolute w-[360px] h-[360px] text-[#7c8cff]/35"
+            className="ch07-orbit-outer will-change-transform absolute w-[min(360px,80vw)] h-[min(360px,80vw)] text-[#7c8cff]/35"
           >
             <circle cx="180" cy="180" r="165" fill="none" stroke="currentColor" strokeWidth="1" strokeDasharray="6 8" />
           </svg>
 
           <svg
             viewBox="0 0 260 260"
-            className="ch07-orbit-inner absolute w-[260px] h-[260px] text-[#22e56b]/45"
+            className="ch07-orbit-inner will-change-transform absolute w-[min(260px,58vw)] h-[min(260px,58vw)] text-[#22e56b]/45"
           >
             <circle cx="130" cy="130" r="115" fill="none" stroke="currentColor" strokeWidth="1.5" strokeDasharray="12 6" />
           </svg>
 
-          {/* Active Camera Frustum Cone positioned by activeRig.angle */}
+          {/* Active Camera Frustum Cone positioned by shortest-path angle */}
           <div
-            className="absolute w-[330px] h-[330px] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] pointer-events-none"
-            style={{ transform: `rotate(${activeRig.angle}deg)` }}
+            className="absolute w-[min(330px,74vw)] h-[min(330px,74vw)] transition-transform duration-650 ease-[cubic-bezier(0.16,1,0.3,1)] pointer-events-none will-change-transform"
+            style={{ transform: `rotate(${angleRef.current}deg)` }}
           >
             <div className="absolute -top-2 left-1/2 -translate-x-1/2 flex flex-col items-center">
               <span className="w-4 h-4 rounded-full bg-[#22e56b] shadow-[0_0_18px_#22e56b]" />
@@ -135,11 +155,16 @@ export function Ch07CameraRig() {
             </div>
           </div>
 
-          <div className="ch07-subject-core preserve-3d w-36 h-36 rounded-3xl bg-gradient-to-br from-[#8429ff] via-[#2b1f4a] to-[#141519] border border-white/30 shadow-[0_24px_60px_rgba(132,41,255,0.4)] flex flex-col items-center justify-center p-4 text-center">
-            <span className="font-mono text-[10px] text-[#ead191]">SUBJECT</span>
-            <span className="font-bold-display uppercase text-xl text-white mt-1">
-              {activeRig.id}
-            </span>
+          <div className="ch07-subject-core preserve-3d will-change-transform">
+            <div
+              className="w-32 h-32 sm:w-36 sm:h-36 rounded-3xl bg-gradient-to-br from-[#8429ff] via-[#2b1f4a] to-[#141519] border border-white/30 shadow-[0_24px_60px_rgba(132,41,255,0.4)] flex flex-col items-center justify-center p-4 text-center transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
+              style={{ transform: RIG_CORE_TRANSFORMS[activeRig.id] || 'none' }}
+            >
+              <span className="font-mono text-[10px] text-[#ead191]">SUBJECT</span>
+              <span className="font-bold-display uppercase text-xl text-white mt-1">
+                {activeRig.id}
+              </span>
+            </div>
           </div>
         </div>
       </div>
