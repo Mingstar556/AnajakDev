@@ -1,17 +1,18 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Play, Pause, Download } from 'lucide-react';
 import { PromptBar } from '../PromptBar';
 import { SkeletonLoader } from '../SkeletonLoader';
+import { BACKGROUND_GALLERY, generateShowcaseGallery } from '../../utils/showcaseArt';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const HERO_MODELS = [
-  { id: 'motion', label: 'Motion 1.0' },
-  { id: 'frames', label: 'Frame 4-Up' },
-  { id: 'drift', label: 'Still Drift' },
-  { id: 'voice', label: 'Voice 48kHz' },
+const FLOAT_POSITIONS = [
+  'left-8 xl:left-16 top-24 w-36 h-48 -rotate-6 ch01-art-tl',
+  'right-8 xl:right-16 top-24 w-36 h-48 rotate-6 ch01-art-tr',
+  'left-10 xl:left-20 bottom-10 w-40 h-44 rotate-3 ch01-art-bl',
+  'right-10 xl:right-20 bottom-10 w-40 h-44 -rotate-3 ch01-art-br',
 ];
 
 export function Ch01HeroTunnel({
@@ -27,7 +28,7 @@ export function Ch01HeroTunnel({
   onExport,
 }) {
   const sectionRef = useRef(null);
-  const [selectedModel, setSelectedModel] = useState(HERO_MODELS[0].id);
+  const artMap = useMemo(() => generateShowcaseGallery(), []);
 
   useEffect(() => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -36,7 +37,7 @@ export function Ch01HeroTunnel({
     const ctx = gsap.context(() => {
       gsap.from('.hero-intro-pop', {
         y: 12,
-        duration: 0.55,
+        duration: 0.5,
         stagger: 0.05,
         ease: 'power2.out',
       });
@@ -58,37 +59,53 @@ export function Ch01HeroTunnel({
         }
       );
 
+      // Synced scroll-out drift on background 2D & human posing artworks
       gsap.fromTo(
-        '.tunnel-floater-left',
-        { x: -24, y: 16, opacity: 0.45 },
+        '.ch01-art-tl',
+        { x: 0, y: 0, scale: 1, opacity: 0.72 },
         {
-          x: -115,
-          y: -65,
+          x: -140,
+          y: -110,
+          scale: 1.25,
           opacity: 0,
           ease: 'none',
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: 'top top',
-            end: 'bottom top',
-            scrub: 0.45,
-          },
+          scrollTrigger: { trigger: sectionRef.current, start: 'top top', end: 'bottom top', scrub: 0.45 },
         }
       );
-
       gsap.fromTo(
-        '.tunnel-floater-right',
-        { x: 24, y: -12, opacity: 0.45 },
+        '.ch01-art-tr',
+        { x: 0, y: 0, scale: 1, opacity: 0.72 },
         {
-          x: 115,
-          y: -75,
+          x: 140,
+          y: -110,
+          scale: 1.25,
           opacity: 0,
           ease: 'none',
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: 'top top',
-            end: 'bottom top',
-            scrub: 0.45,
-          },
+          scrollTrigger: { trigger: sectionRef.current, start: 'top top', end: 'bottom top', scrub: 0.45 },
+        }
+      );
+      gsap.fromTo(
+        '.ch01-art-bl',
+        { x: 0, y: 0, scale: 1, opacity: 0.72 },
+        {
+          x: -150,
+          y: 110,
+          scale: 1.25,
+          opacity: 0,
+          ease: 'none',
+          scrollTrigger: { trigger: sectionRef.current, start: 'top top', end: 'bottom top', scrub: 0.45 },
+        }
+      );
+      gsap.fromTo(
+        '.ch01-art-br',
+        { x: 0, y: 0, scale: 1, opacity: 0.72 },
+        {
+          x: 150,
+          y: 110,
+          scale: 1.25,
+          opacity: 0,
+          ease: 'none',
+          scrollTrigger: { trigger: sectionRef.current, start: 'top top', end: 'bottom top', scrub: 0.45 },
         }
       );
 
@@ -96,7 +113,7 @@ export function Ch01HeroTunnel({
         '.hero-focal-card',
         { y: 0, scale: 1, opacity: 1 },
         {
-          y: -40,
+          y: -36,
           scale: 0.94,
           opacity: 0.2,
           ease: 'none',
@@ -131,10 +148,26 @@ export function Ch01HeroTunnel({
         <div className="absolute inset-0 bg-[#141519]/75" />
       </div>
 
+      {/* Rich 2D Art & Human Posing Background Photos synced to scroll-out */}
+      {BACKGROUND_GALLERY.map((art, idx) => (
+        <div
+          key={art.id}
+          aria-hidden="true"
+          className={`hidden lg:block pointer-events-none absolute ${FLOAT_POSITIONS[idx]} rounded-2xl overflow-hidden border border-white/20 shadow-2xl z-[5]`}
+        >
+          {artMap[art.id] && (
+            <img src={artMap[art.id]} alt="" className="w-full h-full object-cover" />
+          )}
+          <div className="absolute inset-x-0 bottom-0 p-2 bg-gradient-to-t from-black/90 to-transparent">
+            <div className="font-mono text-[9px] text-[#ead191] truncate">{art.tag}</div>
+          </div>
+        </div>
+      ))}
+
       {/* 4-Wall 3D Perspective Typography Corridor */}
       <div
         aria-hidden="true"
-        className="tunnel-corridor tunnel-stage pointer-events-none absolute inset-0 overflow-hidden flex items-center justify-center select-none will-change-transform"
+        className="tunnel-corridor tunnel-stage pointer-events-none absolute inset-0 overflow-hidden flex items-center justify-center select-none will-change-transform z-10"
       >
         <div className="tunnel-wall-top absolute top-[88px] sm:top-[92px] inset-x-0 flex flex-col items-center text-center">
           <span className="font-bold-display uppercase text-[11.5vw] sm:text-[8.2vw] leading-[0.82] tracking-tight text-[#8429ff] opacity-90">
@@ -167,53 +200,18 @@ export function Ch01HeroTunnel({
         </div>
       </div>
 
-      {/* Floating Accent Badges */}
-      <div
-        aria-hidden="true"
-        className="tunnel-floater-left hidden lg:flex pointer-events-none absolute left-14 top-28 w-24 h-28 rounded-2xl bg-gradient-to-br from-[#22e56b]/25 to-[#141519] border border-white/10 items-end p-2.5"
-      >
-        <span className="font-mono text-[10px] text-[#22e56b]">16:9 Clip</span>
-      </div>
-      <div
-        aria-hidden="true"
-        className="tunnel-floater-right hidden lg:flex pointer-events-none absolute right-14 bottom-24 w-24 h-28 rounded-2xl bg-gradient-to-br from-[#ffd41f]/25 to-[#141519] border border-white/10 items-end p-2.5"
-      >
-        <span className="font-mono text-[10px] text-[#ffd41f]">48kHz WAV</span>
-      </div>
-
-      {/* Centered Simple Box: Title + Model Selection + Prompt Bar */}
-      <div className="hero-focal-card relative z-20 w-full max-w-[580px] mx-auto text-center px-5 py-6 rounded-3xl bg-[#141519]/90 backdrop-blur-md border border-white/[0.09] shadow-[0_28px_90px_rgba(0,0,0,0.88)]">
+      {/* Centered Simple Box: Prompt Bar + Model Selection + Ratio/Effort */}
+      <div className="hero-focal-card relative z-20 w-full max-w-[600px] mx-auto text-center px-5 py-6 rounded-3xl bg-[#141519]/92 backdrop-blur-md border border-white/[0.1] shadow-[0_28px_90px_rgba(0,0,0,0.88)]">
         <h1 className="hero-intro-pop font-bold-display uppercase tracking-wide leading-[0.98] text-3xl sm:text-4xl text-white">
           Direct the{' '}
           <span className="font-sunday normal-case text-[#ead191]">frame.</span>
         </h1>
 
-        <div
-          role="group"
-          aria-label="Select studio model"
-          className="hero-intro-pop mt-4 inline-flex flex-wrap items-center justify-center gap-1.5 p-1 rounded-full bg-white/[0.05] border border-white/10"
-        >
-          {HERO_MODELS.map((m) => (
-            <button
-              key={m.id}
-              type="button"
-              onClick={() => setSelectedModel(m.id)}
-              className={`px-3 py-1 rounded-full text-xs font-bold transition-colors cursor-pointer ${
-                selectedModel === m.id
-                  ? 'bg-white text-[#141519]'
-                  : 'text-[#a1a6b3] hover:text-white'
-              }`}
-            >
-              {m.label}
-            </button>
-          ))}
-        </div>
-
-        <div className="hero-intro-pop mt-3">
+        <div className="hero-intro-pop mt-4">
           <PromptBar
             value={prompt}
             onChange={setPrompt}
-            onGenerate={(opts) => onGenerate({ ...opts, model: selectedModel })}
+            onGenerate={onGenerate}
             isGenerating={isGenerating}
             placeholder="Describe your scene..."
             compact

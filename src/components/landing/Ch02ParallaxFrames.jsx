@@ -1,12 +1,14 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { PARALLAX_FRAMES } from './chapters';
+import { BACKGROUND_GALLERY, generateShowcaseGallery } from '../../utils/showcaseArt';
 
 gsap.registerPlugin(ScrollTrigger);
 
 export function Ch02ParallaxFrames() {
   const sectionRef = useRef(null);
+  const artMap = useMemo(() => generateShowcaseGallery(), []);
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -39,7 +41,7 @@ export function Ch02ParallaxFrames() {
             trigger: sectionRef.current,
             start: 'top bottom',
             end: 'bottom top',
-            scrub: 0.5,
+            scrub: 0.55,
           },
         }
       );
@@ -71,7 +73,7 @@ export function Ch02ParallaxFrames() {
             trigger: sectionRef.current,
             start: 'top bottom',
             end: 'bottom top',
-            scrub: 0.5,
+            scrub: 0.45,
           },
         }
       );
@@ -87,30 +89,41 @@ export function Ch02ParallaxFrames() {
       className="snap-start relative min-h-[100dvh] w-full flex flex-col justify-center items-center pt-[92px] pb-8 px-6 xl:px-12 overflow-hidden bg-gradient-to-b from-[#141519] via-[#171721] to-[#191826]"
     >
       <div className="relative max-w-[1360px] w-full h-[640px] flex items-center justify-center">
-        {/* Orbital Ring behind editorial core */}
         <div
           aria-hidden="true"
           className="ch02-orbital-ring pointer-events-none absolute w-[420px] h-[420px] rounded-full border border-dashed border-[#8429ff]/35"
         />
 
-        {/* 6 Floating Parallax Gallery Cards emerging from tunnel */}
-        {PARALLAX_FRAMES.map((frame) => (
-          <div
-            key={frame.tag}
-            data-depth={frame.depth}
-            className={`hidden md:flex absolute ${frame.pos} rounded-2xl border border-white/15 bg-gradient-to-br ${frame.grad} p-3.5 flex-col justify-between shadow-2xl pointer-events-none select-none`}
-          >
-            <span className="font-mono text-[9px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-black/55 text-white/90 self-start">
-              {frame.tag}
-            </span>
-            <span className="font-athletic text-base text-white tracking-wide">
-              {frame.title}
-            </span>
-          </div>
-        ))}
+        {/* 6 Floating Parallax Gallery Cards with rich 2D & Human Posing Artworks */}
+        {PARALLAX_FRAMES.map((frame, idx) => {
+          const artItem = BACKGROUND_GALLERY[idx % BACKGROUND_GALLERY.length];
+          const artUrl = artMap[artItem.id];
+          return (
+            <div
+              key={frame.tag}
+              data-depth={frame.depth}
+              className={`hidden md:flex absolute ${frame.pos} rounded-2xl border border-white/15 bg-gradient-to-br ${frame.grad} overflow-hidden flex-col justify-between shadow-2xl pointer-events-none select-none`}
+            >
+              {artUrl && (
+                <img
+                  src={artUrl}
+                  alt=""
+                  className="absolute inset-0 w-full h-full object-cover opacity-85"
+                />
+              )}
+              <div className="relative z-10 p-3 flex flex-col justify-between h-full bg-gradient-to-t from-black/85 via-black/15 to-transparent">
+                <span className="font-mono text-[9px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-black/65 text-white/90 self-start">
+                  {frame.tag}
+                </span>
+                <span className="font-athletic text-base text-white tracking-wide">
+                  {frame.title}
+                </span>
+              </div>
+            </div>
+          );
+        })}
 
-        {/* Centered Editorial Craft Manifesto */}
-        <div className="relative z-20 max-w-xl text-center px-6 py-8 rounded-3xl bg-[#141519]/75 backdrop-blur-md border border-white/10 shadow-2xl">
+        <div className="relative z-20 max-w-xl text-center px-6 py-8 rounded-3xl bg-[#141519]/80 backdrop-blur-md border border-white/10 shadow-2xl">
           <span className="font-mono text-[11px] uppercase tracking-widest text-[#7c8cff]">
             CHAPTER 02 // VISUAL CRAFT
           </span>
@@ -121,7 +134,7 @@ export function Ch02ParallaxFrames() {
             </span>
           </h2>
           <p className="mt-4 text-sm xl:text-base text-[#b5bac7] leading-relaxed">
-            Every frame leaves the Motion Engine with deliberate optics, calibrated contrast, and tactile grain. Zero plastic sheen. Just clean direction ready for the cut.
+            Rich 2D illustrations, human posing silhouettes, and editorial scenes glide smoothly out of frame as you scroll.
           </p>
         </div>
       </div>

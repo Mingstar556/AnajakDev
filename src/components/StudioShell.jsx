@@ -118,18 +118,18 @@ export function StudioShell({ title, subtitle, children }) {
         <main className="min-w-0">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#f2f0eb]">
+              <h1 className="font-bold-display uppercase text-3xl sm:text-4xl tracking-wide text-white">
                 {title}
               </h1>
-              <p className="mt-1.5 text-sm text-[#a29e95]">{subtitle}</p>
+              <p className="mt-1.5 text-sm text-[#a1a6b3]">{subtitle}</p>
             </div>
 
             {!user && (
               <Link
                 to="/signup"
-                className="btn-obsidian px-4 py-2 text-xs border-[#e5b53b]/30"
+                className="btn-obsidian px-4 py-2 text-xs border-white/15"
               >
-                <Lock size={13} className="text-[#f3cc68]" />
+                <Lock size={13} className="text-[#ead191]" />
                 <span>Sign in to render</span>
               </Link>
             )}

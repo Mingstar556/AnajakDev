@@ -1,41 +1,47 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Play, Pause, Volume2 } from 'lucide-react';
 
-gsap.registerPlugin(ScrollTrigger);
-
 const WAVE_BARS = Array.from({ length: 40 }, (_, i) => i);
-const VOICE_PROFILES = ['Studio Warm', 'Crisp Narrator', 'Deep Trailer'];
+const VOICE_PROFILES = [
+  { name: 'Studio Warm', speed: 2.2, amp: 0.72 },
+  { name: 'Crisp Narrator', speed: 3.1, amp: 0.88 },
+  { name: 'Deep Trailer', speed: 1.5, amp: 0.96 },
+];
 
 export function Ch10VoiceWaveform() {
   const sectionRef = useRef(null);
+  const barsRef = useRef([]);
   const [selectedProfile, setSelectedProfile] = useState(VOICE_PROFILES[0]);
-  const [pulsing, setPulsing] = useState(false);
+  const [playing, setPlaying] = useState(true);
 
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) return;
 
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        '.ch10-wave-bar',
-        { scaleY: (i) => 0.22 + 0.35 * Math.abs(Math.sin(i * 0.45)) },
-        {
-          scaleY: (i) => 0.3 + 0.7 * Math.abs(Math.cos(i * 0.45 + 1.2)),
-          ease: 'none',
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: 'top bottom',
-            end: 'bottom top',
-            scrub: 0.5,
-          },
-        }
-      );
-    }, sectionRef);
+    let rafId = 0;
+    const start = performance.now();
 
-    return () => ctx.revert();
-  }, []);
+    const animate = (now) => {
+      const t = (now - start) / 1000;
+      const mult = playing ? selectedProfile.speed : 0.45;
+      const amp = playing ? selectedProfile.amp : 0.32;
+
+      barsRef.current.forEach((bar, i) => {
+        if (!bar) return;
+        const primary = Math.sin(t * mult * 2.1 + i * 0.34);
+        const harmonic = Math.cos(t * mult * 1.35 - i * 0.19);
+        const envelope = Math.sin((i / WAVE_BARS.length) * Math.PI);
+        const scale = 0.2 + amp * (0.42 + 0.58 * Math.abs(primary * 0.65 + harmonic * 0.35)) * (0.45 + 0.55 * envelope);
+        bar.style.transform = `scaleY(${scale.toFixed(3)})`;
+      });
+
+      rafId = requestAnimationFrame(animate);
+    };
+
+    rafId = requestAnimationFrame(animate);
+    return () => cancelAnimationFrame(rafId);
+  }, [playing, selectedProfile]);
 
   return (
     <section
@@ -49,7 +55,7 @@ export function Ch10VoiceWaveform() {
         </span>
         <h2 className="mt-2 font-bold-display uppercase text-4xl xl:text-5xl text-white">
           Your vocal roster,{' '}
-          <span className="font-sunday normal-case text-[#ead191]">mastered cleanly.</span>
+          <span className="font-sunday normal-case text-[#ead191]">always in motion.</span>
         </h2>
         <p className="mt-2 max-w-2xl text-sm text-[#a1a6b3]">
           Record reference samples in Clone Voices, save reusable profiles, adjust pitch and speed in Text to Speech, and export uncompressed 48kHz WAV stems.
@@ -59,7 +65,7 @@ export function Ch10VoiceWaveform() {
           <div className="flex items-center justify-between text-xs font-mono text-[#a1a6b3] mb-4">
             <span className="inline-flex items-center gap-2 text-white">
               <Volume2 size={14} className="text-[#e08bff]" />
-              Profile: {selectedProfile}
+              Profile: {selectedProfile.name}
             </span>
             <span>Pitch -12% .. +12% · Speed 0.75x .. 1.25x · 48kHz WAV</span>
           </div>
@@ -68,9 +74,10 @@ export function Ch10VoiceWaveform() {
             {WAVE_BARS.map((barIdx) => (
               <span
                 key={barIdx}
-                className={`ch10-wave-bar w-2 xl:w-2.5 h-36 rounded-full bg-gradient-to-t from-[#8429ff] via-[#c299ff] to-[#ead191] origin-center ${
-                  pulsing ? 'animate-pulse' : ''
-                }`}
+                ref={(el) => {
+                  barsRef.current[barIdx] = el;
+                }}
+                className="w-2 xl:w-2.5 h-36 rounded-full bg-gradient-to-t from-[#8429ff] via-[#c299ff] to-[#ead191] origin-center will-change-transform"
               />
             ))}
           </div>
@@ -79,16 +86,16 @@ export function Ch10VoiceWaveform() {
             <div className="flex flex-wrap items-center gap-2">
               {VOICE_PROFILES.map((profile) => (
                 <button
-                  key={profile}
+                  key={profile.name}
                   type="button"
                   onClick={() => setSelectedProfile(profile)}
                   className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer ${
-                    selectedProfile === profile
+                    selectedProfile.name === profile.name
                       ? 'bg-[#8429ff] text-white'
                       : 'bg-white/[0.06] text-[#a1a6b3] hover:text-white'
                   }`}
                 >
-                  {profile}
+                  {profile.name}
                 </button>
               ))}
             </div>
@@ -96,11 +103,11 @@ export function Ch10VoiceWaveform() {
             <div className="flex items-center gap-2.5">
               <button
                 type="button"
-                onClick={() => setPulsing((p) => !p)}
+                onClick={() => setPlaying((p) => !p)}
                 className="btn-obsidian px-4 py-2 text-xs font-bold"
               >
-                {pulsing ? <Pause size={13} /> : <Play size={13} />}
-                <span>{pulsing ? 'Stop Pulse' : 'Preview Cadence'}</span>
+                {playing ? <Pause size={13} /> : <Play size={13} />}
+                <span>{playing ? 'Pause Wave' : 'Resume Wave'}</span>
               </button>
               <Link to="/text-to-speech" className="btn-gold px-4 py-2 text-xs">
                 Open Speech Booth
