@@ -170,8 +170,8 @@ export function CreditsPage() {
                 onClick={() => setBillingCycle(cycle)}
                 className={`px-3.5 py-1 rounded-full text-xs font-medium capitalize transition-all cursor-pointer ${
                   billingCycle === cycle
-                    ? 'bg-[#c8a45d] text-[#070709] font-semibold'
-                    : 'text-[#a29e95] hover:text-[#f2f0eb]'
+                    ? 'bg-white text-[#141519] font-semibold'
+                    : 'text-[#a1a6b3] hover:text-white'
                 }`}
               >
                 {cycle === 'yearly' ? 'Yearly (-20%)' : 'Monthly'}

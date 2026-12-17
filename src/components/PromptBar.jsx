@@ -24,6 +24,7 @@ export function PromptBar({
   onGenerate,
   placeholder = 'Describe your scene, camera move, or subject...',
   isGenerating = false,
+  compact = false,
 }) {
   const { user } = useAuth();
   const [ratio, setRatio] = useState('16:9');
@@ -54,10 +55,10 @@ export function PromptBar({
   };
 
   return (
-    <div className="w-full max-w-4xl mx-auto relative">
+    <div className={`w-full ${compact ? 'max-w-[540px]' : 'max-w-4xl'} mx-auto relative`}>
       <form
         onSubmit={handleSubmit}
-        className="glass-card glass-card-hover p-3.5 pl-4 rounded-3xl border-[#c8a45d]/25 shadow-2xl flex flex-col gap-3"
+        className={`glass-card glass-card-hover ${compact ? 'p-2.5 pl-3' : 'p-3.5 pl-4'} rounded-3xl border-white/15 shadow-2xl flex flex-col gap-3`}
       >
         {referencePhoto && (
           <div className="flex items-center gap-2.5 px-2 pt-1 pop-open">
@@ -82,7 +83,7 @@ export function PromptBar({
           </div>
         )}
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5">
           {/* Add Reference Photo (+) Button */}
           <div className="relative">
             <button
@@ -95,15 +96,15 @@ export function PromptBar({
               title="Add reference photo"
               className={`w-10 h-10 shrink-0 rounded-full border grid place-items-center transition-all cursor-pointer ${
                 addMenuOpen
-                  ? 'bg-[#c8a45d] text-[#070709] border-[#dfc07c] rotate-45'
-                  : 'bg-[#15151b] text-[#dfc07c] border-white/10 hover:border-[#c8a45d]/45 hover:scale-105'
+                  ? 'bg-white text-[#141519] border-white rotate-45'
+                  : 'bg-[#1f2129] text-white border-white/15 hover:border-white/35 hover:scale-105'
               }`}
             >
               <Plus size={18} />
             </button>
 
             {addMenuOpen && (
-              <div className="absolute left-0 top-12 z-50 w-56 rounded-2xl bg-[#0e0e12] p-2 border border-[#c8a45d]/35 shadow-2xl pop-open flex flex-col gap-1">
+              <div className="absolute left-0 top-12 z-50 w-56 rounded-2xl bg-[#1b1d23] p-2 border border-white/15 shadow-2xl pop-open flex flex-col gap-1">
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
@@ -144,7 +145,7 @@ export function PromptBar({
             onChange={(e) => onChange(e.target.value)}
             placeholder={placeholder}
             aria-label="Prompt input"
-            className="flex-1 min-w-0 h-11 bg-transparent border-0 text-[#f2f0eb] placeholder-[#6c6860] text-sm sm:text-base outline-none px-1"
+            className="order-first sm:order-none w-full sm:w-auto sm:flex-1 min-w-0 h-11 bg-transparent border-0 text-[#f2f0eb] placeholder-[#6c6860] text-sm sm:text-base outline-none px-1"
           />
 
           {/* Selectable Ratio Dropdown */}
@@ -168,7 +169,7 @@ export function PromptBar({
             </button>
 
             {ratioMenuOpen && (
-              <div className="absolute right-0 top-12 z-50 w-44 rounded-2xl bg-[#0e0e12] p-1.5 border border-[#c8a45d]/35 shadow-2xl pop-open flex flex-col gap-1">
+              <div className="absolute right-0 top-12 z-50 w-44 rounded-2xl bg-[#1b1d23] p-1.5 border border-white/15 shadow-2xl pop-open flex flex-col gap-1">
                 {RATIOS.map((opt) => (
                   <button
                     key={opt.value}

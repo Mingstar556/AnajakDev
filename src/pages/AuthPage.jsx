@@ -47,11 +47,11 @@ export function AuthPage({ mode }) {
   };
 
   return (
-    <div className="min-h-screen bg-[#070709] text-[#f2f0eb] relative overflow-x-hidden">
-      <div className="bubble-orb w-80 h-80 bg-[#e5b53b]/22 top-12 -left-20" />
+    <div className="min-h-screen bg-[#141519] text-[#f5f6f8] relative overflow-x-hidden">
+      <div className="bubble-orb w-80 h-80 bg-[#7c8cff]/14 top-12 -left-20" />
 
       <main className="max-w-md mx-auto px-4 pt-28 pb-20">
-        <div className="glass-card p-8 border-[#c8a45d]/25 fade-up">
+        <div className="glass-card p-8 border-white/15 fade-up">
           <h1 className="font-display text-2xl font-bold text-[#f2f0eb]">
             {isSignup ? 'Create your account' : 'Welcome back'}
           </h1>

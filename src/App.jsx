@@ -9,7 +9,6 @@ import {
 import { AuthProvider } from './context/AuthContext';
 import { StudioProvider } from './context/StudioContext';
 import { Navbar } from './components/Navbar';
-import { CursorBlur } from './components/CursorBlur';
 
 const LandingPage = lazy(() =>
   import('./pages/LandingPage').then((m) => ({ default: m.LandingPage }))
@@ -67,7 +66,7 @@ function AnimatedRoutes() {
 
   return (
     <div key={location.pathname} className={directionClass}>
-      <Suspense fallback={<div className="min-h-screen bg-[#070709]" />}>
+      <Suspense fallback={<div className="min-h-screen bg-[#141519]" />}>
         <Routes location={location}>
           <Route path="/" element={<LandingPage />} />
           <Route path="/home" element={<HomePage />} />
@@ -91,7 +90,6 @@ export function App() {
     <AuthProvider>
       <StudioProvider>
         <BrowserRouter>
-          <CursorBlur />
           <Navbar />
           <AnimatedRoutes />
         </BrowserRouter>

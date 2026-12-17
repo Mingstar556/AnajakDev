@@ -7,19 +7,19 @@ export function StudioShell({ title, subtitle, children }) {
   const { user } = useAuth();
 
   return (
-    <div className="min-h-screen bg-[#070709] text-[#f2f0eb] relative overflow-x-hidden">
+    <div className="min-h-screen bg-[#141519] text-[#f5f6f8] relative overflow-x-hidden">
       <div
-        className="bubble-orb w-80 h-80 bg-[#e5b53b]/22 -top-20 -left-20"
+        className="bubble-orb w-80 h-80 bg-[#7c8cff]/14 -top-20 -left-20"
         style={{ animationDelay: '0s' }}
       />
       <div
-        className="bubble-orb w-96 h-96 bg-[#d99f26]/16 bottom-10 -right-24"
+        className="bubble-orb w-96 h-96 bg-[#d8b86a]/10 bottom-10 -right-24"
         style={{ animationDelay: '4s' }}
       />
 
       <div className="max-w-6xl mx-auto px-4 pt-24 pb-16 grid grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)] gap-7 items-start">
         <aside className="lg:sticky lg:top-24 flex flex-col gap-4">
-          <nav className="glass-card p-3 flex flex-row lg:flex-col gap-1 overflow-x-auto">
+          <nav className="no-scrollbar glass-card p-3 flex flex-row lg:flex-col gap-1 overflow-x-auto">
             <div className="hidden lg:block font-mono text-[11px] uppercase tracking-widest text-[#6c6860] px-3 py-1.5">
               Workspace
             </div>
@@ -63,9 +63,9 @@ export function StudioShell({ title, subtitle, children }) {
           </nav>
 
           {/* Left Sidebar Pricing & Credit Details */}
-          <div className="hidden lg:flex glass-card p-4 flex-col gap-3 border-[#e5b53b]/25">
+          <div className="hidden lg:flex glass-card p-4 flex-col gap-3 border-white/15">
             <div className="flex items-center justify-between">
-              <span className="font-mono text-[11px] uppercase tracking-wider text-[#f3cc68]">
+              <span className="font-mono text-[11px] uppercase tracking-wider text-[#ead191]">
                 Pricing &amp; Credits
               </span>
               <span className="font-mono text-xs text-[#f2f0eb]">
@@ -85,6 +85,10 @@ export function StudioShell({ title, subtitle, children }) {
               <div className="flex justify-between">
                 <span>Text to Photo</span>
                 <span className="font-mono text-[#f2f0eb]">4 cr</span>
+              </div>
+              <div className="flex justify-between">
+                <span>Clone Voices</span>
+                <span className="font-mono text-[#f2f0eb]">6 cr</span>
               </div>
               <div className="flex justify-between">
                 <span>Text to Speech</span>

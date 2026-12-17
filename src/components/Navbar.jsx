@@ -7,9 +7,10 @@ import {
   Mic,
   Volume2,
   LogOut,
-  Play,
   Coins,
   Plus,
+  Menu,
+  X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
@@ -29,7 +30,7 @@ export const STUDIO_LINKS = [
   {
     to: '/photo-to-video',
     label: 'Photo to Video',
-    desc: 'Animate still images with zoom, pan, or parallax drift.',
+    desc: 'Animate still images seamlessly with zoom, pan, or parallax drift.',
     icon: Clapperboard,
   },
   {
@@ -56,16 +57,23 @@ export function Navbar() {
   const navigate = useNavigate();
   const location = useLocation();
   const [returningVisitor] = useState(() => hasVisitedCookie());
+  const [scrolled, setScrolled] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
-  const barRef = useRef(null);
   const navRef = useRef(null);
   const [liquidPill, setLiquidPill] = useState({ left: 0, width: 0, opacity: 0 });
-  const [cursorGlow, setCursorGlow] = useState({ x: 0, opacity: 0 });
 
   useEffect(() => {
     if (typeof document !== 'undefined' && !hasVisitedCookie()) {
       document.cookie = 'anajak_visited=1; max-age=31536000; path=/; SameSite=Lax';
     }
+  }, []);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 18);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
   const movePillToEl = (el) => {
@@ -89,43 +97,18 @@ export function Navbar() {
 
   useEffect(() => {
     resetPillToActive();
+    setMobileOpen(false);
   }, [location.pathname]);
 
-  const handleBarMouseMove = (e) => {
-    if (!barRef.current) return;
-    const rect = barRef.current.getBoundingClientRect();
-    setCursorGlow({ x: e.clientX - rect.left, opacity: 1 });
-  };
-
   return (
-    <header className="fixed top-0 inset-x-0 z-50 px-4 pt-3 pb-2 pointer-events-none">
-      <div
-        ref={barRef}
-        onMouseMove={handleBarMouseMove}
-        onMouseLeave={() => setCursorGlow((g) => ({ ...g, opacity: 0 }))}
-        className="liquid-nav pointer-events-auto relative overflow-hidden max-w-6xl mx-auto h-14 px-3 rounded-full flex items-center justify-between gap-3"
-      >
-        {/* Cursor-following liquid sheen */}
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute top-0 bottom-0 w-36 -translate-x-1/2 rounded-full transition-opacity duration-300"
-          style={{
-            left: cursorGlow.x,
-            opacity: cursorGlow.opacity,
-            background:
-              'radial-gradient(circle at center, rgba(223,192,124,0.22) 0%, rgba(223,192,124,0) 72%)',
-          }}
-        />
-
+    <header className={`fixed top-0 inset-x-0 z-50 w-full top-nav ${scrolled ? 'is-scrolled' : ''}`}>
+      <div className="w-full max-w-[1480px] mx-auto h-[76px] sm:h-[86px] px-5 sm:px-10 flex items-center justify-between gap-5">
         <Link
           to="/"
-          className="relative z-10 inline-flex items-center gap-2.5 pl-1.5 pr-3 py-1 rounded-full hover:bg-white/5 hover:scale-[1.02] transition-all"
+          className="inline-flex items-center py-1 rounded-lg hover:opacity-90 transition-opacity shrink-0"
         >
-          <span className="w-7 h-7 rounded-full bg-gradient-to-br from-[#dfc07c] to-[#c8a45d] text-[#070709] grid place-items-center shadow-sm">
-            <Play size={12} fill="#070709" />
-          </span>
-          <span className="font-display font-bold tracking-tight text-base text-[#f2f0eb]">
-            Anajak.dev
+          <span className="font-bold-display tracking-wide text-[1.75rem] sm:text-[2.1rem] text-white leading-none">
+            anajak.dev
           </span>
         </Link>
 
@@ -133,7 +116,7 @@ export function Navbar() {
           ref={navRef}
           onMouseLeave={resetPillToActive}
           aria-label="Studio navigation"
-          className="hidden md:flex items-center gap-1 relative p-1 rounded-full z-10"
+          className="hidden lg:flex items-center gap-1 relative p-1 rounded-full"
         >
           <span
             aria-hidden="true"
@@ -146,7 +129,6 @@ export function Navbar() {
           />
 
           {STUDIO_LINKS.map((item) => {
-            const Icon = item.icon;
             const isCurrent = location.pathname === item.to;
             return (
               <NavLink
@@ -155,38 +137,52 @@ export function Navbar() {
                 data-active={isCurrent ? 'true' : 'false'}
                 onMouseEnter={(e) => movePillToEl(e.currentTarget)}
                 className={({ isActive }) =>
-                  `relative z-10 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors duration-200 ${
+                  `relative z-10 inline-flex items-center px-4 py-2 rounded-full text-[15px] xl:text-base font-bold transition-colors duration-300 whitespace-nowrap ${
                     isActive
-                      ? 'text-[#070709] bg-gradient-to-r from-[#dfc07c] to-[#c8a45d] font-semibold shadow-sm'
-                      : 'text-[#a29e95] hover:text-[#f2f0eb]'
+                      ? 'text-[#141519] bg-white shadow-sm'
+                      : 'text-[#d0d4e0] hover:text-white'
                   }`
                 }
               >
-                <Icon size={14} />
-                <span>{item.label}</span>
+                {item.label}
               </NavLink>
             );
           })}
+
+          <NavLink
+            to="/credits"
+            data-active={location.pathname === '/credits' ? 'true' : 'false'}
+            onMouseEnter={(e) => movePillToEl(e.currentTarget)}
+            className={({ isActive }) =>
+              `relative z-10 inline-flex items-center px-4 py-2 rounded-full text-[15px] xl:text-base font-bold transition-colors duration-300 whitespace-nowrap ${
+                isActive
+                  ? 'text-[#141519] bg-white shadow-sm'
+                  : 'text-[#d0d4e0] hover:text-white'
+              }`
+            }
+          >
+            Pricing
+          </NavLink>
         </nav>
 
-        <div className="relative z-10 flex items-center gap-2">
+        <div className="flex items-center gap-2.5 shrink-0">
           {user ? (
             <>
               <Link
                 to="/credits"
                 title="Credits & Billing"
-                className="btn-obsidian px-3 py-1.5 text-xs font-mono border-[#c8a45d]/30 bg-[#c8a45d]/10"
+                className="btn-obsidian px-3.5 py-2 text-sm font-bold font-mono border-white/15"
               >
-                <Coins size={13} className="text-[#dfc07c]" />
+                <Coins size={14} className="text-[#d8b86a]" />
                 <span>{user.credits}</span>
-                <Plus size={12} className="text-[#dfc07c]" />
+                <Plus size={13} className="text-[#d8b86a]" />
               </Link>
 
-              <Link to="/home" className="btn-obsidian px-2.5 py-1 text-xs">
-                <span className="w-6 h-6 rounded-full bg-[#c8a45d] text-[#070709] font-bold text-[11px] grid place-items-center">
+              <Link to="/home" className="btn-obsidian px-3 py-1.5 text-sm font-bold">
+                <span className="w-6 h-6 rounded-full bg-white text-[#141519] font-extrabold text-xs grid place-items-center">
                   {user.avatarInitials}
                 </span>
-                <span className="hidden sm:inline max-w-[100px] truncate">{user.name}</span>
+                <span className="hidden sm:inline max-w-[110px] truncate">{user.name}</span>
               </Link>
 
               <button
@@ -196,21 +192,66 @@ export function Navbar() {
                   navigate('/');
                 }}
                 aria-label="Log out"
-                className="btn-obsidian w-8 h-8 p-0"
+                className="btn-obsidian w-9 h-9 p-0"
               >
-                <LogOut size={14} />
+                <LogOut size={15} />
               </button>
             </>
           ) : (
-            <Link
-              to={returningVisitor ? '/login' : '/signup'}
-              className="btn-gold px-4 py-1.5 text-xs"
-            >
-              {returningVisitor ? 'Log in' : 'Get started'}
-            </Link>
+            <>
+              <Link
+                to="/credits"
+                className="hidden sm:inline-flex items-center px-5 py-2.5 rounded-full border border-white/25 text-[15px] font-bold text-white hover:bg-white/10 transition-colors"
+              >
+                Plans
+              </Link>
+              <Link
+                to={returningVisitor ? '/login' : '/signup'}
+                className="btn-gold px-6 py-2.5 text-[15px] font-bold"
+              >
+                {returningVisitor ? 'Log in' : 'Get started'}
+              </Link>
+            </>
           )}
+
+          <button
+            type="button"
+            onClick={() => setMobileOpen((o) => !o)}
+            aria-label="Toggle navigation menu"
+            className="lg:!hidden btn-obsidian w-10 h-10 p-0"
+          >
+            {mobileOpen ? <X size={18} /> : <Menu size={18} />}
+          </button>
         </div>
       </div>
+
+      {mobileOpen && (
+        <div className="lg:hidden bg-[#141519]/95 backdrop-blur-xl border-t border-white/10 px-5 py-4 flex flex-col gap-1.5 pop-open">
+          {STUDIO_LINKS.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              className={({ isActive }) =>
+                `px-4 py-2.5 rounded-xl text-sm font-bold transition-colors ${
+                  isActive ? 'bg-white text-[#141519]' : 'text-[#c2c7d4] hover:bg-white/10 hover:text-white'
+                }`
+              }
+            >
+              {item.label}
+            </NavLink>
+          ))}
+          <NavLink
+            to="/credits"
+            className={({ isActive }) =>
+              `px-4 py-2.5 rounded-xl text-sm font-bold transition-colors ${
+                isActive ? 'bg-white text-[#141519]' : 'text-[#c2c7d4] hover:bg-white/10 hover:text-white'
+              }`
+            }
+          >
+            Pricing &amp; Credits
+          </NavLink>
+        </div>
+      )}
     </header>
   );
 }

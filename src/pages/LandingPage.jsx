@@ -1,12 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Play, Pause, Download, ArrowUpRight } from 'lucide-react';
-import { STUDIO_LINKS } from '../components/Navbar';
-import { PromptBar } from '../components/PromptBar';
-import { TemplateStrip } from '../components/TemplateStrip';
-import { SkeletonLoader } from '../components/SkeletonLoader';
 import {
   renderVideoFrame,
   recordCanvasToWebm,
@@ -16,26 +10,53 @@ import { useStudio } from '../context/StudioContext';
 import { useAuth } from '../context/AuthContext';
 import { AuthGateModal } from '../components/AuthGateModal';
 import { backend } from '../services/backend';
+import { CHAPTERS } from '../components/landing/chapters';
+import { ScrollSpineSVG } from '../components/landing/ScrollSpineSVG';
+import { Ch01HeroTunnel } from '../components/landing/Ch01HeroTunnel';
+import { Ch02ParallaxFrames } from '../components/landing/Ch02ParallaxFrames';
+import { Ch03KineticType } from '../components/landing/Ch03KineticType';
+import { Ch04TemplateReel } from '../components/landing/Ch04TemplateReel';
+
+const Ch05SplitReveal = lazy(() =>
+  import('../components/landing/Ch05SplitReveal').then((m) => ({ default: m.Ch05SplitReveal }))
+);
+const Ch06WorkflowWorkbench = lazy(() =>
+  import('../components/landing/Ch06WorkflowWorkbench').then((m) => ({
+    default: m.Ch06WorkflowWorkbench,
+  }))
+);
+const Ch07CameraRig = lazy(() =>
+  import('../components/landing/Ch07CameraRig').then((m) => ({ default: m.Ch07CameraRig }))
+);
+const Ch08LightingFanOut = lazy(() =>
+  import('../components/landing/Ch08LightingFanOut').then((m) => ({
+    default: m.Ch08LightingFanOut,
+  }))
+);
+const Ch09StillToMotion = lazy(() =>
+  import('../components/landing/Ch09StillToMotion').then((m) => ({ default: m.Ch09StillToMotion }))
+);
+const Ch10VoiceWaveform = lazy(() =>
+  import('../components/landing/Ch10VoiceWaveform').then((m) => ({ default: m.Ch10VoiceWaveform }))
+);
+const Ch11BuiltForMakers = lazy(() =>
+  import('../components/landing/Ch11BuiltForMakers').then((m) => ({ default: m.Ch11BuiltForMakers }))
+);
+const Ch12CraftSpecs = lazy(() =>
+  import('../components/landing/Ch12CraftSpecs').then((m) => ({ default: m.Ch12CraftSpecs }))
+);
+const Ch13PricingTriptych = lazy(() =>
+  import('../components/landing/Ch13PricingTriptych').then((m) => ({
+    default: m.Ch13PricingTriptych,
+  }))
+);
+const Ch14GiantFooter = lazy(() =>
+  import('../components/landing/Ch14GiantFooter').then((m) => ({ default: m.Ch14GiantFooter }))
+);
 
 gsap.registerPlugin(ScrollTrigger);
 
-const WORKFLOW_STEPS = [
-  {
-    step: '01',
-    title: 'Write a scene or add a photo',
-    body: 'Pick your aspect ratio, describe the shot, and optionally attach a reference frame.',
-  },
-  {
-    step: '02',
-    title: 'Direct motion and voice',
-    body: 'Choose camera movement, animate a still image, or attach a cloned voice track.',
-  },
-  {
-    step: '03',
-    title: 'Export your media',
-    body: 'Render frames directly and save WebM clips, PNG stills, or WAV audio.',
-  },
-];
+const CHAPTER_PLACEHOLDER = <section className="min-h-[100dvh] bg-[#141519]" aria-hidden="true" />;
 
 export function LandingPage() {
   const [prompt, setPrompt] = useState('');
@@ -44,55 +65,87 @@ export function LandingPage() {
   const [isPlaying, setIsPlaying] = useState(true);
   const [isExporting, setIsExporting] = useState(false);
   const [authGateOpen, setAuthGateOpen] = useState(false);
+  const [activeChapterIdx, setActiveChapterIdx] = useState(0);
 
   const pageRef = useRef(null);
   const progressRef = useRef(null);
+  const spinePathRef = useRef(null);
   const canvasRef = useRef(null);
+
   const { addCreation } = useStudio();
   const { user } = useAuth();
+
+  useEffect(() => {
+    document.documentElement.classList.add('snap-page');
+    return () => document.documentElement.classList.remove('snap-page');
+  }, []);
+
+  useEffect(() => {
+    const syncActiveChapter = () => {
+      const midY = window.innerHeight * 0.48;
+      for (let i = CHAPTERS.length - 1; i >= 0; i -= 1) {
+        const el = document.getElementById(CHAPTERS[i].id);
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= midY) {
+          setActiveChapterIdx(i);
+          break;
+        }
+      }
+    };
+
+    syncActiveChapter();
+    window.addEventListener('scroll', syncActiveChapter, { passive: true });
+    return () => window.removeEventListener('scroll', syncActiveChapter);
+  }, []);
 
   useEffect(() => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) return;
 
     const ctx = gsap.context(() => {
-      gsap.from('.hero-stagger', {
-        y: 28,
-        opacity: 0,
-        duration: 0.8,
-        stagger: 0.08,
-        ease: 'power3.out',
-      });
-
       if (progressRef.current) {
         gsap.to(progressRef.current, {
           scaleX: 1,
           ease: 'none',
           scrollTrigger: {
-            trigger: document.documentElement,
+            trigger: pageRef.current,
             start: 'top top',
             end: 'bottom bottom',
-            scrub: 0.25,
+            scrub: 0.45,
           },
         });
       }
 
-      gsap.utils.toArray('.scroll-reveal').forEach((el) => {
-        gsap.from(el, {
-          y: 24,
-          opacity: 0,
-          duration: 0.65,
-          ease: 'power2.out',
-          scrollTrigger: {
-            trigger: el,
-            start: 'top 88%',
-            once: true,
-          },
-        });
-      });
+      if (spinePathRef.current) {
+        const len = spinePathRef.current.getTotalLength();
+        spinePathRef.current.style.strokeDasharray = `${len}`;
+        gsap.fromTo(
+          spinePathRef.current,
+          { strokeDashoffset: len },
+          {
+            strokeDashoffset: 0,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: pageRef.current,
+              start: 'top top',
+              end: 'bottom bottom',
+              scrub: 0.5,
+            },
+          }
+        );
+      }
     }, pageRef);
 
-    return () => ctx.revert();
+    let cancelled = false;
+    document.fonts?.ready.then(() => {
+      if (!cancelled) ScrollTrigger.refresh();
+    });
+
+    return () => {
+      cancelled = true;
+      ctx.revert();
+    };
   }, []);
 
   useEffect(() => {
@@ -109,7 +162,7 @@ export function LandingPage() {
       renderVideoFrame(ctx, canvas.width, canvas.height, elapsed, {
         prompt: generatedConfig.prompt,
         cameraMove: 'Orbit',
-        model: 'Anajak Motion',
+        model: generatedConfig.model || 'Motion 1.0',
         durationSec: 5,
       });
       if (isPlaying) rafId = requestAnimationFrame(draw);
@@ -119,28 +172,32 @@ export function LandingPage() {
     return () => cancelAnimationFrame(rafId);
   }, [generatedConfig, isPlaying]);
 
-  const handleGenerate = async ({ ratio = '16:9', referencePhoto = null } = {}) => {
+  const handleGenerate = async ({ ratio = '16:9', referencePhoto = null, model = 'motion' } = {}) => {
     if (!user) {
       setAuthGateOpen(true);
       return;
     }
-    const clean = prompt.trim() || 'Gold liquid silk over obsidian glass, slow orbit';
+    const clean = prompt.trim() || 'Rain-slicked city street at dusk, slow Push In gimbal pass';
     setPrompt(clean);
     setIsGenerating(true);
-    await backend.submitGeneration({
-      tool: 'text-to-video',
-      prompt: clean,
-      ratio,
-      hasReference: Boolean(referencePhoto),
-    });
-    setGeneratedConfig({ prompt: clean, ratio, referencePhoto });
-    setIsGenerating(false);
-    setIsPlaying(true);
-    addCreation({
-      tool: 'text-to-video',
-      prompt: clean,
-      meta: `${ratio}${referencePhoto ? ' · Ref Image' : ''}`,
-    });
+    try {
+      await backend.submitGeneration({
+        tool: 'text-to-video',
+        prompt: clean,
+        ratio,
+        model,
+        hasReference: Boolean(referencePhoto),
+      });
+      setGeneratedConfig({ prompt: clean, ratio, model, referencePhoto });
+      setIsPlaying(true);
+      addCreation({
+        tool: 'text-to-video',
+        prompt: clean,
+        meta: `${model} · ${ratio}${referencePhoto ? ' · Ref' : ''}`,
+      });
+    } finally {
+      setIsGenerating(false);
+    }
   };
 
   const handleExport = async () => {
@@ -156,7 +213,7 @@ export function LandingPage() {
           renderVideoFrame(ctx, canvas.width, canvas.height, t, {
             prompt: generatedConfig.prompt,
             cameraMove: 'Orbit',
-            model: 'Anajak Motion',
+            model: generatedConfig.model || 'Motion 1.0',
             durationSec: 3,
           }),
         3,
@@ -167,179 +224,82 @@ export function LandingPage() {
     }
   };
 
+  const scrollToChapter = (id) => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.getElementById(id)?.scrollIntoView({
+      behavior: reduced ? 'auto' : 'smooth',
+      block: 'start',
+    });
+  };
+
+  const handleSelectTemplate = (presetPrompt) => {
+    setPrompt(presetPrompt);
+    scrollToChapter('ch-hero');
+  };
+
   return (
-    <div ref={pageRef} className="min-h-screen bg-[#070709] text-[#f2f0eb] relative overflow-x-hidden">
+    <div ref={pageRef} className="bg-[#141519] text-[#f5f6f8] relative overflow-x-hidden">
       <div ref={progressRef} className="scroll-progress-bar" />
 
-      <div
-        className="bubble-orb w-96 h-96 bg-[#e5b53b]/24 top-16 -left-24"
-        style={{ animationDelay: '0s' }}
-      />
-      <div
-        className="bubble-orb w-[28rem] h-[28rem] bg-[#d99f26]/18 top-72 -right-28"
-        style={{ animationDelay: '3.5s' }}
-      />
+      <ScrollSpineSVG ref={spinePathRef} />
 
-      <section className="relative pt-28 pb-20 px-4">
-        <div className="absolute inset-0 overflow-hidden pointer-events-none opacity-25">
-          <video
-            src="/hero-bg.mp4"
-            autoPlay
-            loop
-            muted
-            playsInline
-            className="w-full h-full object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#070709]/85 via-[#070709]/65 to-[#070709]" />
-        </div>
-
-        <div className="relative max-w-5xl mx-auto text-center">
-          <div className="relative inline-block">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -top-7 left-0 right-0 h-7 overflow-hidden"
+      <nav
+        aria-label="Chapter navigation"
+        className="hidden xl:flex pointer-events-none fixed right-2.5 top-1/2 -translate-y-1/2 z-40 flex-col items-center gap-1.5 w-4"
+      >
+        {CHAPTERS.map((ch, idx) => {
+          const active = idx === activeChapterIdx;
+          return (
+            <button
+              key={ch.id}
+              type="button"
+              onClick={() => scrollToChapter(ch.id)}
+              aria-label={`Jump to ${ch.num} ${ch.label}`}
+              className="group pointer-events-auto relative w-4 h-4 grid place-items-center cursor-pointer"
             >
-              <svg
-                width="28"
-                height="24"
-                viewBox="0 0 28 24"
-                fill="none"
-                className="critter-runner"
-              >
-                {/* Cute golden fox/cat silhouette */}
-                <path
-                  d="M6 16c0-4 3-7 8-7 2 0 3.5.6 4.8 1.5L22 7l1 4.2c1.2 1.2 2 2.8 2 4.8 0 2.2-1.8 4-4 4H9c-1.7 0-3-1.3-3-4z"
-                  fill="#f3cc68"
-                />
-                <path d="M16 9l2-5 3 4" fill="#e5b53b" />
-                <path d="M2 14c1.5-2 3.5-2.5 5-1.5" stroke="#f3cc68" strokeWidth="2.5" strokeLinecap="round" />
-                <circle cx="21" cy="14" r="1" fill="#070709" />
-              </svg>
-            </div>
+              <span className="pointer-events-none absolute right-6 top-1/2 -translate-y-1/2 whitespace-nowrap font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full opacity-0 group-hover:opacity-100 text-white bg-black/85 backdrop-blur-md transition-opacity duration-200">
+                {ch.num} · {ch.label}
+              </span>
+              <span
+                className={`block rounded-full transition-all duration-300 ${
+                  active
+                    ? 'w-2 h-4 bg-white shadow-[0_0_12px_rgba(255,255,255,0.65)]'
+                    : 'w-1.5 h-1.5 bg-white/30 group-hover:bg-white/85'
+                }`}
+              />
+            </button>
+          );
+        })}
+      </nav>
 
-            <h1 className="hero-stagger font-display text-4xl sm:text-6xl font-bold tracking-tight leading-[1.08] text-[#f2f0eb]">
-              Create video, images, and voice in one studio.
-            </h1>
-          </div>
+      <Ch01HeroTunnel
+        prompt={prompt}
+        setPrompt={setPrompt}
+        onGenerate={handleGenerate}
+        isGenerating={isGenerating}
+        generatedConfig={generatedConfig}
+        canvasRef={canvasRef}
+        isPlaying={isPlaying}
+        setIsPlaying={setIsPlaying}
+        isExporting={isExporting}
+        onExport={handleExport}
+      />
+      <Ch02ParallaxFrames />
+      <Ch03KineticType />
+      <Ch04TemplateReel onSelect={handleSelectTemplate} />
 
-          <p className="hero-stagger mt-4 max-w-2xl mx-auto text-base sm:text-lg text-[#a29e95]">
-            Direct camera motion, generate image grids, animate stills, and render speech from a single workspace.
-          </p>
-
-          <div className="hero-stagger mt-9 relative z-30">
-            <PromptBar
-              value={prompt}
-              onChange={setPrompt}
-              onGenerate={handleGenerate}
-              isGenerating={isGenerating}
-            />
-          </div>
-
-          {(isGenerating || generatedConfig) && (
-            <div className="mt-8 max-w-4xl mx-auto glass-card p-5 text-left fade-up">
-              {isGenerating ? (
-                <SkeletonLoader variant="video" label="Generating preview..." />
-              ) : (
-                <>
-                  <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <span className="px-2.5 py-0.5 rounded-full bg-[#c8a45d]/15 text-[#dfc07c] font-mono text-[11px]">
-                        {generatedConfig.ratio}
-                      </span>
-                      <span className="font-mono text-xs text-[#f2f0eb] truncate max-w-md">
-                        {generatedConfig.prompt}
-                      </span>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setIsPlaying((p) => !p)}
-                        className="btn-obsidian px-4 py-1.5 text-xs"
-                      >
-                        {isPlaying ? <Pause size={13} /> : <Play size={13} />}
-                        <span>{isPlaying ? 'Pause' : 'Play'}</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={handleExport}
-                        disabled={isExporting}
-                        className="btn-gold px-4 py-1.5 text-xs"
-                      >
-                        <Download size={13} />
-                        <span>{isExporting ? 'Exporting...' : 'Export WebM'}</span>
-                      </button>
-                    </div>
-                  </div>
-
-                  <canvas
-                    ref={canvasRef}
-                    width={960}
-                    height={540}
-                    className="w-full rounded-2xl border border-white/10 bg-black"
-                  />
-                </>
-              )}
-            </div>
-          )}
-
-          <div className="hero-stagger relative z-10">
-            <TemplateStrip onSelect={(presetPrompt) => setPrompt(presetPrompt)} />
-          </div>
-        </div>
-      </section>
-
-      <section className="max-w-6xl mx-auto px-4 py-16">
-        <div className="scroll-reveal mb-8 text-center">
-          <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#f2f0eb]">
-            Studio tools
-          </h2>
-          <p className="mt-1 text-sm text-[#a29e95]">
-            Open any generator directly.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {STUDIO_LINKS.map((tool) => {
-            const Icon = tool.icon;
-            return (
-              <Link
-                key={tool.to}
-                to={tool.to}
-                className="scroll-reveal glass-card glass-card-hover p-6 flex flex-col justify-between gap-4 group"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="w-11 h-11 rounded-2xl bg-[#c8a45d]/12 border border-[#c8a45d]/25 text-[#dfc07c] grid place-items-center group-hover:scale-110 transition-transform">
-                    <Icon size={20} />
-                  </span>
-                  <ArrowUpRight size={17} className="text-[#a29e95] group-hover:text-[#dfc07c] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
-                </div>
-                <div>
-                  <div className="font-display font-semibold text-base text-[#f2f0eb]">
-                    {tool.label}
-                  </div>
-                  <p className="mt-1 text-xs text-[#a29e95] leading-relaxed">{tool.desc}</p>
-                </div>
-              </Link>
-            );
-          })}
-        </div>
-      </section>
-
-      <section className="max-w-6xl mx-auto px-4 pb-24">
-        <div className="scroll-reveal glass-card p-8 grid grid-cols-1 md:grid-cols-3 gap-8">
-          {WORKFLOW_STEPS.map((item) => (
-            <div key={item.step}>
-              <div className="font-mono text-xs text-[#dfc07c] mb-2">{item.step}</div>
-              <h3 className="font-display text-lg font-semibold text-[#f2f0eb]">
-                {item.title}
-              </h3>
-              <p className="mt-1.5 text-sm text-[#a29e95]">{item.body}</p>
-            </div>
-          ))}
-        </div>
-      </section>
+      <Suspense fallback={CHAPTER_PLACEHOLDER}>
+        <Ch05SplitReveal />
+        <Ch06WorkflowWorkbench />
+        <Ch07CameraRig />
+        <Ch08LightingFanOut />
+        <Ch09StillToMotion />
+        <Ch10VoiceWaveform />
+        <Ch11BuiltForMakers />
+        <Ch12CraftSpecs />
+        <Ch13PricingTriptych />
+        <Ch14GiantFooter />
+      </Suspense>
 
       <AuthGateModal
         open={authGateOpen}

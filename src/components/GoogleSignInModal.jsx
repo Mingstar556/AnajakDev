@@ -58,7 +58,7 @@ export function GoogleSignInModal({ open, onClose, onSelectAccount }) {
               onClick={() => onSelectAccount(acc)}
               className="w-full text-left p-3.5 rounded-2xl bg-[#15151b] hover:bg-[#1b1b23] border border-white/10 hover:border-[#c8a45d]/40 hover:scale-[1.01] transition-all flex items-center gap-3 cursor-pointer"
             >
-              <span className="w-9 h-9 rounded-full bg-[#c8a45d] text-[#070709] font-bold text-xs grid place-items-center shrink-0">
+              <span className="w-9 h-9 rounded-full bg-white text-[#141519] font-bold text-xs grid place-items-center shrink-0">
                 {acc.name
                   .split(' ')
                   .map((p) => p[0])
